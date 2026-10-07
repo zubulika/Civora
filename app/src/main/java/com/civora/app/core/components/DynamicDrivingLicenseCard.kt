@@ -185,9 +185,9 @@ private fun FeatheredStrokeLabel(
     lineHeight: TextUnit = TextUnit.Unspecified
 ) {
     val density = LocalDensity.current
-    val strokeWidthPx = with(density) { (1.3.dp * scale).toPx() }
-    val shadowBlurPx = with(density) { (1.6.dp * scale).toPx() }
-    val offsetDp = 0.45.dp * scale
+    val strokeWidthPx = with(density) { (1.6.dp * scale).toPx() }
+    val shadowBlurPx = with(density) { (1.8.dp * scale).toPx() }
+    val offsetDp = 0.55.dp * scale
 
     Box(modifier = modifier) {
         // 1. Soft feathered dark shadow halo

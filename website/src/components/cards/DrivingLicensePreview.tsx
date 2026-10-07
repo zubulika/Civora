@@ -70,9 +70,9 @@ export default function DrivingLicensePreview({ user, className = '' }: DrivingL
   // Pre-printed permanent labels: Tajawal for Arabic, SansSerif for English
   const labelStrokeStyleAr: React.CSSProperties = {
     color: '#ffffff',
-    WebkitTextStroke: '0.36cqw #111111',
+    WebkitTextStroke: '0.04cqw #111111',
     textShadow:
-      '-0.12cqw -0.12cqw 0 #111, 0.12cqw -0.12cqw 0 #111, -0.12cqw 0.12cqw 0 #111, 0.12cqw 0.12cqw 0 #111, 0 0.28cqw 0.44cqw rgba(0, 0, 0, 0.45)',
+      '-0.06cqw -0.06cqw 0 #111, 0.06cqw -0.06cqw 0 #111, -0.06cqw 0.06cqw 0 #111, 0.06cqw 0.06cqw 0 #111, 0 -0.08cqw 0 #111, 0 0.08cqw 0 #111, -0.08cqw 0 0 #111, 0.08cqw 0 0 #111, 0 0.12cqw 0.25cqw rgba(0, 0, 0, 0.45)',
     fontFamily: 'var(--font-tajawal), "Tajawal", sans-serif',
     fontSize: '2.35cqw',
     lineHeight: '2.72cqw',
@@ -80,9 +80,9 @@ export default function DrivingLicensePreview({ user, className = '' }: DrivingL
 
   const labelStrokeStyleEn: React.CSSProperties = {
     color: '#ffffff',
-    WebkitTextStroke: '0.36cqw #111111',
+    WebkitTextStroke: '0.04cqw #111111',
     textShadow:
-      '-0.12cqw -0.12cqw 0 #111, 0.12cqw -0.12cqw 0 #111, -0.12cqw 0.12cqw 0 #111, 0.12cqw 0.12cqw 0 #111, 0 0.28cqw 0.44cqw rgba(0, 0, 0, 0.45)',
+      '-0.06cqw -0.06cqw 0 #111, 0.06cqw -0.06cqw 0 #111, -0.06cqw 0.06cqw 0 #111, 0.06cqw 0.06cqw 0 #111, 0 -0.08cqw 0 #111, 0 0.08cqw 0 #111, -0.08cqw 0 0 #111, 0.08cqw 0 0 #111, 0 0.12cqw 0.25cqw rgba(0, 0, 0, 0.45)',
     fontFamily: 'var(--font-sans), "Inter", "Segoe UI", Arial, sans-serif',
     fontSize: '2.22cqw',
     lineHeight: '2.72cqw',

@@ -18,8 +18,16 @@ async function ensureFontsLoaded(): Promise<void> {
       await Promise.allSettled([
         document.fonts.load('600 27px "Tajawal"'),
         document.fonts.load('bold 27px "Tajawal"'),
+        document.fonts.load('600 30px "Tajawal"'),
+        document.fonts.load('bold 30px "Tajawal"'),
+        document.fonts.load('bold 31px "Tajawal"'),
         document.fonts.load('900 21px "Noto Kufi Arabic"'),
+        document.fonts.load('bold 32px "Inter"'),
         document.fonts.load('bold 34px "Inter"'),
+        document.fonts.load('900 32px "Inter"'),
+        document.fonts.load('900 34px "Inter"'),
+        document.fonts.load('bold 48px "Inter"'),
+        document.fonts.load('bold 50px "Inter"'),
         document.fonts.load('900 30px "Inter"'),
         document.fonts.ready,
       ]);
@@ -84,17 +92,18 @@ function drawFeatheredStrokeLabel(
   y: number,
   fontSize: number,
   align: CanvasTextAlign = 'left'
-) {
+): number {
   ctx.save();
   const isArabic = /[\u0600-\u06FF]/.test(text);
   const fontFam = isArabic ? '"Tajawal", sans-serif' : '"Inter", "Segoe UI", Arial, sans-serif';
   ctx.font = `bold ${fontSize}px ${fontFam}`;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
+  ctx.direction = isArabic ? 'rtl' : 'ltr';
 
   // 1. Crisp Black outline stroke
   ctx.strokeStyle = '#111111';
-  ctx.lineWidth = Math.max(1.8, fontSize * 0.16);
+  ctx.lineWidth = Math.max(2.4, fontSize * 0.22);
   ctx.lineJoin = 'round';
   ctx.miterLimit = 2;
   ctx.strokeText(text, x, y);
@@ -102,7 +111,10 @@ function drawFeatheredStrokeLabel(
   // 2. Crisp pure white text fill on top
   ctx.fillStyle = '#FFFFFF';
   ctx.fillText(text, x, y);
+
+  const textWidth = ctx.measureText(text).width;
   ctx.restore();
+  return textWidth;
 }
 
 /**
@@ -242,36 +254,39 @@ async function renderMuqeemCardCanvas(user: Partial<UserProfile>): Promise<HTMLC
 
   // 6. Dynamic Citizen Data Fields (Aligned 1:1 matching official reference ID)
   const dataLeft = W * 0.320;
-  const dataTop = H * 0.248;
   const dataW = W * 0.640;
-  const dataH = H * 0.712;
 
   ctx.save();
   ctx.direction = 'rtl';
 
-  // Names Header: Dynamic Citizen Names using standard Sans-Serif (Inter/Segoe UI)
-  ctx.fillStyle = '#343436';
+  // Names Header: Dynamic Citizen Names
+  // Shifted downward below the decorative horizontal gold wave line on the template
+  const nameArY = 328;
+  const nameEnY = 384;
+
+  ctx.fillStyle = '#222222';
   ctx.font = 'bold 50px "Inter", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(user.fullNameAr || '', dataLeft + dataW, dataTop + 38);
+  ctx.direction = 'rtl';
+  ctx.fillText(user.fullNameAr || '', dataLeft + dataW, nameArY);
 
-  ctx.fillStyle = '#32322A';
+  ctx.fillStyle = '#282828';
   ctx.font = 'bold 34px "Inter", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'right';
   ctx.direction = 'ltr';
-  ctx.fillText((user.fullNameEn || '').toUpperCase(), dataLeft + dataW, dataTop + 82);
+  ctx.fillText((user.fullNameEn || '').toUpperCase(), dataLeft + dataW, nameEnY);
 
-  // 8 Dynamic Arabic Rows: Pre-printed Arabic labels use Tajawal, dynamic values use SansSerif
-  const startRowY = dataTop + 145;
-  const rowSpacing = (dataH - 145) / 7.2;
+  // 8 Dynamic Arabic Rows (11 Total Info Fields): Increased scale & tighter vertical spacing
+  const startRowY = 446;
+  const rowSpacing = 62;
 
-  const labelFont = '600 27px "Tajawal", sans-serif';
-  const valFont = 'bold 31px "Inter", "Segoe UI", Arial, sans-serif';
+  const labelFont = '600 30px "Tajawal", "Segoe UI", Arial, sans-serif';
+  const valFont = 'bold 34px "Inter", "Segoe UI", Arial, sans-serif';
   const labelColor = '#7A786E';
-  const valColor = '#242424';
+  const valColor = '#1E1E1E';
 
   const rightColX = dataLeft + dataW;
-  const leftColX = dataLeft + dataW * 0.48;
+  const leftColX = dataLeft + dataW * 0.485;
 
   // Helper for 2-column row
   const drawTwoColRow = (
@@ -366,21 +381,29 @@ async function renderDrivingLicenseCanvas(user: Partial<UserProfile>): Promise<H
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  // 1. Draw Template Background
+  // 1. Draw Template Background.
+  // The template is 1101x734 with a soft shadow border and transparent rounded corners.
+  // Crop to the inner card body (source rect 6,5 -> 1080,713) so no shadow/grey fringe is exported.
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
   try {
     const bgImg = await loadImage('/bg_driving_license.webp');
-    ctx.drawImage(bgImg, 0, 0, W, H);
+    const sx = bgImg.naturalWidth * (6 / 1101);
+    const sy = bgImg.naturalHeight * (5 / 734);
+    const sw = bgImg.naturalWidth * (1074 / 1101);
+    const sh = bgImg.naturalHeight * (708 / 734);
+    ctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, W, H);
   } catch {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
   }
 
-  // 2. Holder Photo (Positioned precisely to cover the template's pre-printed photo frame)
-  const photoX = W * 0.026;
-  const photoY = H * 0.227;
-  const photoW = W * 0.282;
-  const photoH = H * 0.496;
-  const photoRadius = 44;
+  // 2. Holder Photo: fitted to the template's pre-printed photo frame (slightly larger to hide its green border)
+  const photoX = 95;
+  const photoY = 256;
+  const photoW = 398;
+  const photoH = 470;
+  const photoRadius = 34;
 
   ctx.save();
   roundRect(ctx, photoX, photoY, photoW, photoH, photoRadius);
@@ -396,26 +419,19 @@ async function renderDrivingLicenseCanvas(user: Partial<UserProfile>): Promise<H
   }
   ctx.restore();
 
-  // 3. Verification Box (QR Code with Centered Absher Emblem + 4-Line Arabic Disclaimer)
-  const boxX = W * 0.026;
-  const boxY = H * 0.735;
-  const boxW = W * 0.282;
-  const boxH = H * 0.163;
-  const boxRadius = 13;
+  // 3. Verification area: uses the template's built-in white blank (x109-478, y747-897), no extra border box
+  const boxX = 109;
+  const boxY = 747;
+  const boxW = 369;
+  const boxH = 150;
 
   ctx.save();
-  ctx.fillStyle = '#FFFFFF';
-  roundRect(ctx, boxX, boxY, boxW, boxH, boxRadius);
-  ctx.fill();
-  ctx.strokeStyle = '#D0CAC0';
-  ctx.lineWidth = 2;
-  ctx.stroke();
 
   // Draw QR Code
   const qrPayload = buildOfficialQrPayload(user);
   const qrUrls = getQrCodeFallbackUrls(qrPayload, 300);
-  const qrSize = boxH * 0.88;
-  const qrX = boxX + 6;
+  const qrSize = 132;
+  const qrX = boxX + 12;
   const qrY = boxY + (boxH - qrSize) / 2;
 
   for (const url of qrUrls) {
@@ -441,35 +457,39 @@ async function renderDrivingLicenseCanvas(user: Partial<UserProfile>): Promise<H
 
   // 4-Line Arabic Security Disclaimer (Uses Noto Kufi Arabic Black)
   ctx.fillStyle = '#2B2B2B';
-  ctx.font = '900 21px "Noto Kufi Arabic", sans-serif';
+  ctx.font = '900 22px "Noto Kufi Arabic", sans-serif';
   ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
   ctx.direction = 'rtl';
-  const discX = boxX + boxW - 12;
-  ctx.fillText('يجب التحقق', discX, boxY + boxH * 0.27);
-  ctx.fillText('من الرمز السريع', discX, boxY + boxH * 0.49);
-  ctx.fillText('قبل اعتماد', discX, boxY + boxH * 0.71);
-  ctx.fillText('التعامل مع الهوية', discX, boxY + boxH * 0.92);
+  const discX = boxX + boxW - 6;
+  ctx.fillText('يجب التحقق', discX, boxY + boxH * 0.20);
+  ctx.fillText('من الرمز السريع', discX, boxY + boxH * 0.42);
+  ctx.fillText('قبل اعتماد', discX, boxY + boxH * 0.64);
+  ctx.fillText('التعامل مع الهوية', discX, boxY + boxH * 0.86);
   ctx.restore();
 
   // 4. Holder Names Header: Standard Sans-Serif (Inter/Segoe UI)
-  const nameRight = W * 0.965;
-  const nameTop = H * 0.275;
+  const nameRight = 1535;
+  const nameArY = 275;
+  const nameEnY = 365;
 
   ctx.save();
-  ctx.fillStyle = '#222222';
-  ctx.font = 'bold 62px "Inter", "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#1E1E1E';
+  ctx.font = 'bold 52px "Inter", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'right';
   ctx.direction = 'rtl';
-  ctx.fillText(user.fullNameAr || '', nameRight, nameTop);
+  ctx.textBaseline = 'middle';
+  ctx.fillText(user.fullNameAr || '', nameRight, nameArY);
 
-  ctx.fillStyle = '#222222';
-  ctx.font = '600 45px "Inter", "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#2A2A2A';
+  ctx.font = '500 42px "Inter", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'right';
   ctx.direction = 'ltr';
-  ctx.fillText((user.fullNameEn || '').toUpperCase(), nameRight, nameTop + 52);
+  ctx.textBaseline = 'middle';
+  ctx.fillText((user.fullNameEn || '').toUpperCase(), nameRight, nameEnY);
   ctx.restore();
 
-  // 5. 7 Bilingual License Credentials Rows
+  // 5. 7 Bilingual License Credentials Rows (4 Distinct Non-Overlapping Columns)
   const fields = [
     {
       labelEn: 'ID Number:',
@@ -515,31 +535,41 @@ async function renderDrivingLicenseCanvas(user: Partial<UserProfile>): Promise<H
     },
   ];
 
-  const rowStartY = H * 0.448;
-  const rowH = (H * 0.512) / 6.4;
-  const colLeftX = W * 0.325;
-  const colRightX = W * 0.965;
+  // Fixed columns measured from the reference card:
+  //   English label (left edge) | English value (left edge) | Arabic value (right edge) | Arabic label (left edge)
+  const rowStartY = 450;
+  const rowH = 84;
+  const colEnLabelX = 532;
+  const colEnValueX = 757;
+  const colArValueRightX = 1291;
 
   fields.forEach((field, i) => {
     const y = rowStartY + i * rowH;
 
-    // English sub-column (Left side): Pre-printed Label (SansSerif) + Much Bolder Dynamic English Value (SansSerif Black)
-    drawFeatheredStrokeLabel(ctx, field.labelEn, colLeftX, y, 35, 'left');
+    // English label (feathered stroke) + value
+    drawFeatheredStrokeLabel(ctx, field.labelEn, colEnLabelX, y, 31, 'left');
+
     ctx.save();
-    ctx.font = '900 43px "Inter", "Segoe UI", Arial, sans-serif';
-    ctx.fillStyle = '#000000';
+    ctx.font = '800 36px "Inter", "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#111111';
     ctx.textAlign = 'left';
-    ctx.fillText(field.valEn, colLeftX + 220, y);
+    ctx.textBaseline = 'middle';
+    ctx.direction = 'ltr';
+    ctx.fillText(field.valEn, colEnValueX, y);
     ctx.restore();
 
-    // Arabic sub-column (Right side): Pre-printed Label (Tajawal) + Much Bolder Dynamic Arabic Value (SansSerif Black)
-    drawFeatheredStrokeLabel(ctx, field.labelAr, colRightX, y, 37, 'right');
+    // Arabic value: right edge on a fixed column
     ctx.save();
-    ctx.font = '900 43px "Inter", "Segoe UI", Arial, sans-serif';
-    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 36px "Inter", "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#111111';
     ctx.textAlign = 'right';
-    ctx.fillText(field.valAr, colRightX - 220, y);
+    ctx.textBaseline = 'middle';
+    ctx.direction = 'rtl';
+    ctx.fillText(field.valAr, colArValueRightX, y);
     ctx.restore();
+
+    // Arabic label: original feathered-stroke Tajawal style, right-aligned at the card's right margin
+    drawFeatheredStrokeLabel(ctx, field.labelAr, 1530, y, 33, 'right');
   });
 
   return canvas;

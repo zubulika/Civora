@@ -3,9 +3,7 @@ import {
   collection, 
   doc, 
   getDocs, 
-  getDoc, 
   setDoc, 
-
   serverTimestamp 
 } from 'firebase/firestore';
 
@@ -30,20 +28,8 @@ export const MASTER_ADMIN_CREDENTIALS = {
   badgeNumber: 'ADM-01',
 };
 
-const LOCAL_ADMIN_USERS_KEY = 'absher_admin_users_list';
-const LOCAL_ADMIN_SESSION_KEY = 'absher_active_admin_session';
-
-function getLocalAdmins(): AdminUser[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(LOCAL_ADMIN_USERS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {}
-
-  const defaultAdmin: AdminUser = {
+export const DEFAULT_ADMIN_USERS: AdminUser[] = [
+  {
     id: 'admin_001',
     email: MASTER_ADMIN_CREDENTIALS.email,
     passwordHash: MASTER_ADMIN_CREDENTIALS.password,
@@ -53,35 +39,70 @@ function getLocalAdmins(): AdminUser[] {
     badgeNumber: MASTER_ADMIN_CREDENTIALS.badgeNumber,
     isActive: true,
     createdAt: '2026-01-01',
-  };
+  },
+  {
+    id: 'admin_abir',
+    email: 'abirallmail@gmail.com',
+    passwordHash: '12345678',
+    fullName: 'Abir',
+    role: 'Admin',
+    department: 'Civil Affairs',
+    badgeNumber: 'ADM-02',
+    isActive: true,
+    createdAt: '2026-10-15',
+  }
+];
+
+const LOCAL_ADMIN_USERS_KEY = 'absher_admin_users_list';
+const LOCAL_ADMIN_SESSION_KEY = 'absher_active_admin_session';
+
+function getLocalAdmins(): AdminUser[] {
+  if (typeof window === 'undefined') return DEFAULT_ADMIN_USERS;
+  try {
+    const raw = localStorage.getItem(LOCAL_ADMIN_USERS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        let changed = false;
+        const currentList = [...parsed];
+        for (const def of DEFAULT_ADMIN_USERS) {
+          const idx = currentList.findIndex(a => a.email.toLowerCase() === def.email.toLowerCase());
+          if (idx === -1) {
+            currentList.push(def);
+            changed = true;
+          } else if (currentList[idx].passwordHash !== def.passwordHash || !currentList[idx].isActive) {
+            currentList[idx] = { ...currentList[idx], passwordHash: def.passwordHash, isActive: true };
+            changed = true;
+          }
+        }
+        if (changed) {
+          try {
+            localStorage.setItem(LOCAL_ADMIN_USERS_KEY, JSON.stringify(currentList));
+          } catch {}
+        }
+        return currentList;
+      }
+    }
+  } catch {}
 
   if (typeof window !== 'undefined') {
     try {
-      localStorage.setItem(LOCAL_ADMIN_USERS_KEY, JSON.stringify([defaultAdmin]));
+      localStorage.setItem(LOCAL_ADMIN_USERS_KEY, JSON.stringify(DEFAULT_ADMIN_USERS));
     } catch {}
   }
 
-  return [defaultAdmin];
+  return DEFAULT_ADMIN_USERS;
 }
 
 export async function seedAdminToDatabase(): Promise<void> {
   try {
-    const adminDocRef = doc(db, 'admin_users', 'admin_001');
-    const snap = await getDoc(adminDocRef);
-
-    if (!snap.exists()) {
+    for (const admin of DEFAULT_ADMIN_USERS) {
+      const adminDocRef = doc(db, 'admin_users', admin.id);
       await setDoc(adminDocRef, {
-        id: 'admin_001',
-        email: MASTER_ADMIN_CREDENTIALS.email.toLowerCase(),
-        passwordHash: MASTER_ADMIN_CREDENTIALS.password,
-        fullName: MASTER_ADMIN_CREDENTIALS.fullName,
-        role: MASTER_ADMIN_CREDENTIALS.role,
-        department: MASTER_ADMIN_CREDENTIALS.department,
-        badgeNumber: MASTER_ADMIN_CREDENTIALS.badgeNumber,
-        isActive: true,
-        createdAt: new Date().toISOString(),
+        ...admin,
+        email: admin.email.toLowerCase(),
         lastSyncedAt: serverTimestamp(),
-      });
+      }, { merge: true });
     }
   } catch {
     // Offline / fallback mode

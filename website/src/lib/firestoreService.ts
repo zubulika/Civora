@@ -20,7 +20,25 @@ function getLocalUsers(): UserProfile[] {
   if (typeof window === 'undefined') return INITIAL_USERS;
   try {
     const data = localStorage.getItem(LOCAL_STORAGE_USERS_KEY);
-    if (data) return JSON.parse(data);
+    if (data) {
+      const parsed = JSON.parse(data) as UserProfile[];
+      // Migrate any legacy 'usr_new' or missing IDs to ensure distinct identity
+      let modified = false;
+      const sanitized = parsed.map((u, i) => {
+        if (!u.id || u.id === 'usr_new') {
+          modified = true;
+          return {
+            ...u,
+            id: u.nationalId ? `usr_${u.nationalId.trim()}` : `usr_migrated_${i}_${Date.now()}`
+          };
+        }
+        return u;
+      });
+      if (modified) {
+        saveLocalUsers(sanitized);
+      }
+      return sanitized;
+    }
   } catch (e) {
     console.error('Error reading localStorage users:', e);
   }
@@ -44,9 +62,12 @@ export async function fetchCitizens(): Promise<UserProfile[]> {
       const users: UserProfile[] = [];
       snapshot.forEach(docSnap => {
         const data = docSnap.data();
+        const rawId = docSnap.id;
+        const natId = data.nationalId || '';
+        const resolvedId = (rawId && rawId !== 'usr_new') ? rawId : (natId ? `usr_${natId}` : rawId);
         users.push({
-          id: docSnap.id,
-          nationalId: data.nationalId || '',
+          id: resolvedId,
+          nationalId: natId,
           fullNameEn: data.fullNameEn || '',
           fullNameAr: data.fullNameAr || '',
           dateOfBirth: data.dateOfBirth || '1988/02/03',
@@ -171,8 +192,15 @@ export async function saveCitizen(citizen: UserProfile): Promise<UserProfile> {
   const expiryDateDigits = citizen.expiryDateEn ? (extractDateDigits(citizen.expiryDateEn) || citizen.expiryDateDigits) : citizen.expiryDateDigits;
   const issueDateDigits = citizen.residentIdIssuingDate ? (extractDateDigits(citizen.residentIdIssuingDate) || citizen.issueDateDigits) : citizen.issueDateDigits;
 
+  const cleanNatId = (citizen.nationalId || '').trim();
+  const resolvedId = (citizen.id && citizen.id !== 'usr_new')
+    ? citizen.id
+    : (cleanNatId ? `usr_${cleanNatId}` : `usr_${Date.now()}`);
+
   const citizenWithTimestamp: UserProfile = {
     ...citizen,
+    id: resolvedId,
+    nationalId: cleanNatId,
     expiryDateAr: expiryDateAr || citizen.expiryDateAr || '',
     dateOfBirthAr: dateOfBirthAr || citizen.dateOfBirthAr || '',
     licenseIssueDateAr: licenseIssueDateAr || citizen.licenseIssueDateAr || '',
@@ -187,19 +215,31 @@ export async function saveCitizen(citizen: UserProfile): Promise<UserProfile> {
 
   // 1. Try to sync to Firestore
   try {
-    const docId = citizen.id || `usr_${citizen.nationalId}`;
+    const docId = resolvedId;
     const userRef = doc(db, 'users', docId);
     await setDoc(userRef, {
       ...citizenWithTimestamp,
       lastSyncedAt: serverTimestamp()
     }, { merge: true });
+
+    // Clean up legacy 'usr_new' document if it existed
+    if (citizen.id === 'usr_new' && docId !== 'usr_new') {
+      try {
+        await deleteDoc(doc(db, 'users', 'usr_new'));
+      } catch {
+        // Ignored
+      }
+    }
   } catch (err) {
     console.warn('Could not write directly to Firestore (saving locally):', err);
   }
 
   // 2. Persist in local storage
   const existing = getLocalUsers();
-  const index = existing.findIndex(u => u.id === citizen.id || u.nationalId === citizen.nationalId);
+  const index = existing.findIndex(u => 
+    (resolvedId && u.id === resolvedId) || 
+    (cleanNatId && u.nationalId === cleanNatId)
+  );
   if (index >= 0) {
     existing[index] = citizenWithTimestamp;
   } else {

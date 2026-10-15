@@ -742,7 +742,7 @@ export default function MuqeemCardPreview({ user, className = '' }: MuqeemCardPr
             </div>
 
             <div className="text-[8px] font-mono text-gray-400">
-              DOC-ID: {user.id || 'usr_new'} • SECURE-HASH: MOI-SA-{(user.nationalId || '0000').slice(-4)}
+              DOC-ID: {user.id || (user.nationalId ? `usr_${user.nationalId}` : 'usr_preview')} • SECURE-HASH: MOI-SA-{(user.nationalId || '0000').slice(-4)}
             </div>
           </div>
         )}

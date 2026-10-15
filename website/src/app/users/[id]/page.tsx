@@ -66,9 +66,12 @@ export default function EditCitizenPage() {
     setIsSubmitting(true);
     try {
       const merged = { ...citizen, ...formData } as UserProfile;
-      await saveCitizen(merged);
-      setCitizen(merged);
-      toast.success(`Changes saved successfully for ${merged.fullNameEn || merged.fullNameAr || merged.nationalId}!`);
+      if (!merged.id || merged.id === 'usr_new') {
+        merged.id = citizenId && citizenId !== 'usr_new' ? citizenId : (merged.nationalId ? `usr_${merged.nationalId.trim()}` : `usr_${Date.now()}`);
+      }
+      const saved = await saveCitizen(merged);
+      setCitizen(saved);
+      toast.success(`Changes saved successfully for ${saved.fullNameEn || saved.fullNameAr || saved.nationalId}!`);
     } catch (err) {
       console.error(err);
       toast.error('Error saving changes. Please try again.');
@@ -144,9 +147,9 @@ export default function EditCitizenPage() {
                 onSubmit={async (data) => {
                   setIsSubmitting(true);
                   try {
-                    await saveCitizen(data);
-                    setCitizen(data);
-                    toast.success(`Changes saved for ${data.fullNameEn}!`);
+                    const saved = await saveCitizen(data);
+                    setCitizen(saved);
+                    toast.success(`Changes saved for ${saved.fullNameEn || saved.nationalId}!`);
                   } catch {
                     toast.error('Error saving changes.');
                   } finally {

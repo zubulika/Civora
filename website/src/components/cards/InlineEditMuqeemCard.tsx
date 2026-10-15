@@ -819,7 +819,7 @@ export default function InlineEditMuqeemCard({
               <span className="text-[10px] font-mono font-bold text-gray-800 mt-1.5">{user.nationalId || '-'}</span>
             </div>
             <div className="text-[10px] text-gray-600 max-w-xs leading-relaxed">Scan with Absher Official Inspector App to verify cryptographically signed residence status.</div>
-            <div className="text-[8px] font-mono text-gray-400">DOC-ID: {user.id || 'usr_new'} • SECURE-HASH: MOI-SA-{(user.nationalId || '0000').slice(-4)}</div>
+            <div className="text-[8px] font-mono text-gray-400">DOC-ID: {user.id || (user.nationalId ? `usr_${user.nationalId}` : 'usr_preview')} • SECURE-HASH: MOI-SA-{(user.nationalId || '0000').slice(-4)}</div>
           </div>
         )}
       </div>

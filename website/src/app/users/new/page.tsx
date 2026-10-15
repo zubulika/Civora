@@ -98,11 +98,20 @@ export default function NewCitizenPage() {
     setIsSubmitting(true);
     try {
       const merged = { ...formData, ...data } as UserProfile;
-      await saveCitizen(merged);
-      toast.success(`User & Document created successfully for ${merged.fullNameEn || merged.nationalId}!`);
+      const cleanNat = (merged.nationalId || '').trim();
+      if (!cleanNat) {
+        toast.error('Please enter a National ID / Iqama number.');
+        setIsSubmitting(false);
+        return;
+      }
+      if (!merged.id || merged.id === 'usr_new') {
+        merged.id = `usr_${cleanNat}`;
+      }
+      const saved = await saveCitizen(merged);
+      toast.success(`User & Document created successfully for ${saved.fullNameEn || saved.nationalId}!`);
       // Transition URL to edit page without full reload so user is not bounced back
-      if (merged.id || merged.nationalId) {
-        router.replace(`/users/${merged.id || merged.nationalId}`);
+      if (saved.id || saved.nationalId) {
+        router.replace(`/users/${saved.id || saved.nationalId}`);
       }
     } catch (err) {
       console.error(err);

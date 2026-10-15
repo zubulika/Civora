@@ -80,7 +80,7 @@ export default function CitizenForm({
   isSubmitting = false 
 }: CitizenFormProps) {
   const [formData, setFormData] = useState<UserProfile>({
-    id: initialData?.id || 'usr_new',
+    id: (initialData?.id && initialData.id !== 'usr_new') ? initialData.id : (initialData?.nationalId ? `usr_${initialData.nationalId.trim()}` : ''),
     nationalId: initialData?.nationalId ?? '',
     appPassword: initialData?.appPassword || '',
     accountStatus: initialData?.accountStatus || 'ACTIVE',
@@ -187,13 +187,23 @@ export default function CitizenForm({
 
   const handleChange = (field: keyof UserProfile, value: UserProfile[keyof UserProfile]) => {
     const updated = { ...formData, [field]: value };
+    if (field === 'nationalId') {
+      const cleanNat = String(value || '').trim();
+      if ((!formData.id || formData.id === 'usr_new') && cleanNat) {
+        updated.id = `usr_${cleanNat}`;
+      }
+    }
     setFormData(updated);
     onChange?.(updated);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit(formData);
+    const finalData = { ...formData };
+    if ((!finalData.id || finalData.id === 'usr_new') && finalData.nationalId) {
+      finalData.id = `usr_${finalData.nationalId.trim()}`;
+    }
+    await onSubmit(finalData);
   };
 
   return (

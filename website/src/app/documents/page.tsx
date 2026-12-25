@@ -54,9 +54,10 @@ export default function DocumentsPage() {
           title="Documents"
           subtitle="All digital documents issued to users"
           onSearch={setSearchQuery}
+          searchPlaceholder="Search documents..."
         />
 
-        <div className="p-8 space-y-6 max-w-7xl">
+        <div className="p-6 space-y-6 max-w-7xl">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="bg-white p-5 rounded-2xl border border-gray-200/90 shadow-xs flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700">

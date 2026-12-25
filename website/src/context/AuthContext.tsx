@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { clearAdminDataCache } from '@/lib/firestoreService';
 import { 
   AdminUser, 
   authenticateAdmin, 
@@ -39,24 +40,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = async (email: string, pass: string) => {
-    setIsLoading(true);
     try {
       const res = await authenticateAdmin(email, pass);
       if (res.success && res.user) {
         setAdmin(res.user);
-        setIsLoading(false);
         return { success: true };
       }
-      setIsLoading(false);
       return { success: false, error: res.error || 'Authentication failed.' };
     } catch (err: unknown) {
-      setIsLoading(false);
       const message = err instanceof Error ? err.message : 'An unexpected error occurred.';
       return { success: false, error: message };
     }
   };
 
   const logout = () => {
+    clearAdminDataCache();
     clearAdminSession();
     setAdmin(null);
     router.push('/login');

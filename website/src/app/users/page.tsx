@@ -77,7 +77,6 @@ export default function UsersDirectoryPage() {
         <TopHeader
           title="Users"
           subtitle="Manage registered citizen and resident profiles"
-          onSearch={setSearchQuery}
         />
 
         <div className="p-6 space-y-6 max-w-7xl">

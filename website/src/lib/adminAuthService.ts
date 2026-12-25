@@ -7,6 +7,8 @@ import {
   serverTimestamp 
 } from 'firebase/firestore';
 
+const FIRESTORE_AUTH_TIMEOUT_MS = 8000;
+
 export interface AdminUser {
   id: string;
   email: string;
@@ -120,10 +122,32 @@ export async function authenticateAdmin(
     return { success: false, error: 'Email and password are required.' };
   }
 
-  // 1. Try Firestore database
+  const localAdmins = getLocalAdmins();
+  const localMatch = localAdmins.find(a => a.email.toLowerCase() === cleanEmail);
+
+  if (localMatch) {
+    if (!localMatch.isActive) {
+      return { success: false, error: 'Account is deactivated.' };
+    }
+    if (localMatch.passwordHash !== cleanPassword) {
+      return { success: false, error: 'Incorrect email or password.' };
+    }
+
+    setAdminSession(localMatch);
+    return { success: true, user: localMatch };
+  }
+
+  // Remote-only admins are checked with a deadline so an unavailable database cannot hang sign-in.
+  let lookupFailed = false;
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
   try {
     const adminCol = collection(db, 'admin_users');
-    const snapshot = await getDocs(adminCol);
+    const snapshot = await Promise.race([
+      getDocs(adminCol),
+      new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('Admin lookup timed out.')), FIRESTORE_AUTH_TIMEOUT_MS);
+      }),
+    ]);
 
     if (!snapshot.empty) {
       let found: AdminUser | null = null;
@@ -156,28 +180,17 @@ export async function authenticateAdmin(
         return { success: true, user };
       }
     }
-  } catch {}
-
-  // 2. Check local database
-  const localAdmins = getLocalAdmins();
-  const match = localAdmins.find(a => a.email.toLowerCase() === cleanEmail);
-
-  if (!match) {
-    return { success: false, error: 'Incorrect email or password.' };
+  } catch {
+    lookupFailed = true;
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
   }
 
-  if (!match.isActive) {
-    return { success: false, error: 'Account is deactivated.' };
+  if (lookupFailed) {
+    return { success: false, error: 'Unable to reach the sign-in service. Check your connection and try again.' };
   }
 
-  if (match.passwordHash !== cleanPassword) {
-    return { success: false, error: 'Incorrect email or password.' };
-  }
-
-  setAdminSession(match);
-  seedAdminToDatabase().catch(() => {});
-
-  return { success: true, user: match };
+  return { success: false, error: 'Incorrect email or password.' };
 }
 
 export function getAdminSession(): AdminUser | null {

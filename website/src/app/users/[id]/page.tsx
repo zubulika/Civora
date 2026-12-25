@@ -74,7 +74,7 @@ export default function EditCitizenPage() {
       toast.success(`Changes saved successfully for ${saved.fullNameEn || saved.fullNameAr || saved.nationalId}!`);
     } catch (err) {
       console.error(err);
-      toast.error('Error saving changes. Please try again.');
+      toast.error(err instanceof Error ? err.message : 'Error saving changes. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -150,8 +150,8 @@ export default function EditCitizenPage() {
                     const saved = await saveCitizen(data);
                     setCitizen(saved);
                     toast.success(`Changes saved for ${saved.fullNameEn || saved.nationalId}!`);
-                  } catch {
-                    toast.error('Error saving changes.');
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : 'Error saving changes.');
                   } finally {
                     setIsSubmitting(false);
                   }

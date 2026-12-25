@@ -13,6 +13,11 @@ import { UserProfile, DigitalDocument } from '@/types';
 import { INITIAL_USERS, INITIAL_DOCUMENTS } from './mockData';
 
 const LOCAL_STORAGE_USERS_KEY = 'absher_admin_users';
+let cachedCitizens: UserProfile[] | null = null;
+let citizensRequest: Promise<UserProfile[]> | null = null;
+let cachedDocuments: DigitalDocument[] | null = null;
+let documentsRequest: Promise<DigitalDocument[]> | null = null;
+let dataCacheGeneration = 0;
 
 
 // Helper to get local fallback state
@@ -54,7 +59,7 @@ function saveLocalUsers(users: UserProfile[]) {
   }
 }
 
-export async function fetchCitizens(): Promise<UserProfile[]> {
+async function fetchCitizensFromSource(): Promise<UserProfile[]> {
   try {
     const usersCol = collection(db, 'users');
     const snapshot = await getDocs(usersCol);
@@ -142,7 +147,27 @@ export async function fetchCitizens(): Promise<UserProfile[]> {
   return getLocalUsers();
 }
 
+export function fetchCitizens(): Promise<UserProfile[]> {
+  if (cachedCitizens) return Promise.resolve(cachedCitizens);
+  if (citizensRequest) return citizensRequest;
+
+  const generation = dataCacheGeneration;
+  const request = fetchCitizensFromSource()
+    .then(users => {
+      if (generation === dataCacheGeneration) cachedCitizens = users;
+      return users;
+    })
+    .finally(() => {
+      if (generation === dataCacheGeneration) citizensRequest = null;
+    });
+  citizensRequest = request;
+  return request;
+}
+
 export async function fetchCitizenById(id: string): Promise<UserProfile | null> {
+  const cachedCitizen = cachedCitizens?.find(user => user.id === id || user.nationalId === id);
+  if (cachedCitizen) return cachedCitizen;
+
   try {
     const userRef = doc(db, 'users', id);
     const snap = await getDoc(userRef);
@@ -231,7 +256,8 @@ export async function saveCitizen(citizen: UserProfile): Promise<UserProfile> {
       }
     }
   } catch (err) {
-    console.warn('Could not write directly to Firestore (saving locally):', err);
+    console.warn('Firestore save failed:', err);
+    throw err;
   }
 
   // 2. Persist in local storage
@@ -246,6 +272,7 @@ export async function saveCitizen(citizen: UserProfile): Promise<UserProfile> {
     existing.unshift(citizenWithTimestamp);
   }
   saveLocalUsers(existing);
+  cachedCitizens = existing;
 
   return citizenWithTimestamp;
 }
@@ -255,14 +282,16 @@ export async function removeCitizen(id: string): Promise<void> {
     const userRef = doc(db, 'users', id);
     await deleteDoc(userRef);
   } catch (err) {
-    console.warn('Could not delete from Firestore (removing locally):', err);
+    console.warn('Firestore delete failed:', err);
+    throw err;
   }
 
   const existing = getLocalUsers().filter(u => u.id !== id && u.nationalId !== id);
   saveLocalUsers(existing);
+  cachedCitizens = existing;
 }
 
-export async function fetchDocuments(): Promise<DigitalDocument[]> {
+async function fetchDocumentsFromSource(): Promise<DigitalDocument[]> {
   try {
     const documentsCol = collection(db, 'documents');
     const snapshot = await getDocs(documentsCol);
@@ -277,4 +306,33 @@ export async function fetchDocuments(): Promise<DigitalDocument[]> {
   }
 
   return INITIAL_DOCUMENTS;
+}
+
+export function fetchDocuments(): Promise<DigitalDocument[]> {
+  if (cachedDocuments) return Promise.resolve(cachedDocuments);
+  if (documentsRequest) return documentsRequest;
+
+  const generation = dataCacheGeneration;
+  const request = fetchDocumentsFromSource()
+    .then(documents => {
+      if (generation === dataCacheGeneration) cachedDocuments = documents;
+      return documents;
+    })
+    .finally(() => {
+      if (generation === dataCacheGeneration) documentsRequest = null;
+    });
+  documentsRequest = request;
+  return request;
+}
+
+export async function preloadAdminData(): Promise<void> {
+  await Promise.all([fetchCitizens(), fetchDocuments()]);
+}
+
+export function clearAdminDataCache(): void {
+  dataCacheGeneration += 1;
+  cachedCitizens = null;
+  citizensRequest = null;
+  cachedDocuments = null;
+  documentsRequest = null;
 }

@@ -115,7 +115,7 @@ export default function NewCitizenPage() {
       }
     } catch (err) {
       console.error(err);
-      toast.error('Error creating user. Check console or try again.');
+      toast.error(err instanceof Error ? err.message : 'Error creating user. Please try again.');
     } finally {
       setIsSubmitting(false);
     }

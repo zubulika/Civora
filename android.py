@@ -49,6 +49,7 @@ def resolve_environment():
     common_sdk_candidates = [
         sdk_dir,
         Path("D:/SDK"),
+        Path("F:/SDKs"),
         Path(os.environ.get("ANDROID_HOME", "")) if os.environ.get("ANDROID_HOME") else None,
         Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk" if os.environ.get("LOCALAPPDATA") else None,
         Path("C:/Android/Sdk"),
@@ -71,8 +72,13 @@ def resolve_environment():
         env["PATH"] = f"{platform_tools};{emulator_dir};" + env.get("PATH", "")
 
     # 2. Resolve Java JDK
+    # JDKs bundled alongside the Android SDK take precedence: Android Studio's
+    # bundled JBR may be too new for the project's Gradle version.
+    sdk_jdk_candidates = sorted(Path("F:/SDKs").glob("jdk-*")) if Path("F:/SDKs").exists() else []
     common_jbr_candidates = [
         Path(os.environ.get("JAVA_HOME", "")) if os.environ.get("JAVA_HOME") else None,
+        *sdk_jdk_candidates,
+        Path("E:/Apps/Android Studio/jbr"),
         Path("E:/Build Tools/Android Studio SDK/jbr"),
         Path("C:/Program Files/Android/Android Studio/jbr"),
         Path("C:/Program Files/Java/jdk-21"),
@@ -107,6 +113,34 @@ def get_emulator_path(resolved_sdk):
         if candidate.exists():
             return str(candidate)
     return shutil.which(exe_name) or "emulator"
+
+
+def get_avdmanager_path(resolved_sdk):
+    if resolved_sdk:
+        candidate = resolved_sdk / "cmdline-tools" / "latest" / "bin" / ("avdmanager.bat" if sys.platform == "win32" else "avdmanager")
+        if candidate.exists():
+            return str(candidate)
+    return shutil.which("avdmanager") or "avdmanager"
+
+
+def avd_exists(avd_name):
+    return (Path.home() / ".android" / "avd" / f"{avd_name}.avd").exists()
+
+
+def ensure_avd_exists(avdmanager_path, avd_name, device_profile="pixel_9_pro_xl",
+                      system_image="system-images;android-35;google_apis_playstore;x86_64", env=None):
+    if avd_exists(avd_name):
+        return True
+    print(f"[*] AVD '{avd_name}' not found. Creating it with {device_profile} + {system_image}...")
+    res = subprocess.run(
+        [avdmanager_path, "create", "avd", "-n", avd_name, "-k", system_image, "-d", device_profile, "--force"],
+        env=env, input="no\n", text=True
+    )
+    if res.returncode != 0 or not avd_exists(avd_name):
+        print(f"[!] Failed to create AVD '{avd_name}'.")
+        return False
+    print(f"[+] AVD '{avd_name}' created.")
+    return True
 
 
 # --- Device Management & Self-Healing ---
@@ -512,6 +546,8 @@ def main():
         # If no emulator is currently running and user hasn't disabled it, launch the desktop emulator
         if not has_emulator and not args.no_emulator:
             print("[*] No desktop emulator online. Starting emulator to enable dual-screen workflow...")
+            avdmanager_path = get_avdmanager_path(resolved_sdk)
+            ensure_avd_exists(avdmanager_path, args.avd, env=env)
             emulator_path = get_emulator_path(resolved_sdk)
             emu_proc = launch_emulator(emulator_path, args.avd, args.port, env)
             wait_for_emulator(adb_path, env, expected_port=args.port, proc=emu_proc)

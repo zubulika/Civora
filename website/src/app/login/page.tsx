@@ -20,11 +20,16 @@ export default function LoginPage() {
     setError(null);
     setLoading(true);
 
-    const result = await login(email, password);
-    if (result.success) {
-      router.replace('/');
-    } else {
-      setError(result.error || 'Incorrect email or password.');
+    try {
+      const result = await login(email, password);
+      if (result.success) {
+        router.replace('/');
+      } else {
+        setError(result.error || 'Incorrect email or password.');
+      }
+    } catch {
+      setError('Unable to sign in right now. Please try again.');
+    } finally {
       setLoading(false);
     }
   };
@@ -44,12 +49,12 @@ export default function LoginPage() {
         {/* Form Card */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
           {error && (
-            <div className="mb-4 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-400 font-medium leading-relaxed">
+            <div role="alert" className="mb-4 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-400 font-medium leading-relaxed">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} aria-busy={loading} className="space-y-4">
             <div>
               <label htmlFor="admin-email" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Email
@@ -107,12 +112,13 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
+              aria-busy={loading}
               className="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-medium py-2.5 px-4 rounded-lg text-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shadow-xs"
             >
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Signing in...</span>
+                  <span role="status">Signing in...</span>
                 </>
               ) : (
                 <span>Sign in</span>

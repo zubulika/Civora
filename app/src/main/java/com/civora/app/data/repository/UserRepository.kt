@@ -2,6 +2,7 @@ package com.civora.app.data.repository
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.civora.app.core.components.toStrictArabicYmd
 import com.civora.app.core.model.NotificationItem
 import com.civora.app.core.model.UserProfile
 import com.civora.app.core.model.VerificationLevel
@@ -185,6 +186,7 @@ class UserRepository(
                 "sponsorshipTransfers" to updated.sponsorshipTransfers,
                 "religionEn" to updated.religionEn,
                 "religionAr" to updated.religionAr,
+                "personalReligion" to updated.personalReligion,
                 "professionEn" to updated.professionEn,
                 "professionAr" to updated.professionAr,
                 "sponsorId" to updated.sponsorId,
@@ -321,6 +323,7 @@ class UserRepository(
         json.put("placeOfBirthAr", user.placeOfBirthAr)
         json.put("religionEn", user.religionEn)
         json.put("religionAr", user.religionAr)
+        json.put("personalReligion", user.personalReligion)
         json.put("professionEn", user.professionEn)
         json.put("professionAr", user.professionAr)
         json.put("sponsorId", user.sponsorId)
@@ -386,8 +389,8 @@ class UserRepository(
                 accountStatus = json.optString("accountStatus", "ACTIVE"),
                 fullNameEn = json.optString("fullNameEn", ""),
                 fullNameAr = json.optString("fullNameAr", ""),
-                dateOfBirth = json.optString("dateOfBirth", "1988/02/03"),
-                dateOfBirthAr = json.optString("dateOfBirthAr", "١٩٨٨/٠٢/٠٣"),
+                dateOfBirth = json.optString("dateOfBirth", "03/02/1988"),
+                dateOfBirthAr = json.optString("dateOfBirthAr", "١٩٨٨/٠٢/٠٣").toStrictArabicYmd(),
                 dateOfBirthHijri = json.optString("dateOfBirthHijri", "1408/10/18"),
                 nationality = json.optString("nationality", "Bangladesh"),
                 nationalityAr = json.optString("nationalityAr", "بنجلاديش"),
@@ -395,6 +398,7 @@ class UserRepository(
                 placeOfBirthAr = json.optString("placeOfBirthAr", "بنجلاديش"),
                 religionEn = json.optString("religionEn", "Islam"),
                 religionAr = json.optString("religionAr", "الاسلام"),
+                personalReligion = json.optString("personalReligion", ""),
                 professionEn = json.optString("professionEn", "Laundry Worker"),
                 professionAr = json.optString("professionAr", "عامل غسيل ملابس"),
                 sponsorId = json.optString("sponsorId", "7034884309"),
@@ -403,8 +407,8 @@ class UserRepository(
                 issuePlaceEn = json.optString("issuePlaceEn", "Elm Information Security"),
                 issuePlace = json.optString("issuePlace", "شركة العلم لامن المعلومات"),
                 workPlaceAr = json.optString("workPlaceAr", "منطقة الرياض"),
-                expiryDateEn = json.optString("expiryDateEn", "2026/10/08"),
-                expiryDateAr = json.optString("expiryDateAr", "٢٠٢٦/١٠/٠٨"),
+                expiryDateEn = json.optString("expiryDateEn", "08/10/2026"),
+                expiryDateAr = json.optString("expiryDateAr", "٢٠٢٦/١٠/٠٨").toStrictArabicYmd(),
                 versionNumber = json.optString("versionNumber", "٢"),
                 expiryDateDigits = json.optString("expiryDateDigits", "081026"),
                 issueDateDigits = json.optString("issueDateDigits", "070926"),
@@ -447,9 +451,9 @@ class UserRepository(
                 licenseTypeEn = json.optString("licenseTypeEn", "Private"),
                 licenseTypeAr = json.optString("licenseTypeAr", "خصوصي"),
                 licenseIssueDateEn = json.optString("licenseIssueDateEn", "10/03/2026"),
-                licenseIssueDateAr = json.optString("licenseIssueDateAr", "٢٠٢٦/٠٣/١٠"),
+                licenseIssueDateAr = json.optString("licenseIssueDateAr", "٢٠٢٦/٠٣/١٠").toStrictArabicYmd(),
                 licenseExpiryDateEn = json.optString("licenseExpiryDateEn", "21/11/2035"),
-                licenseExpiryDateAr = json.optString("licenseExpiryDateAr", "٢٠٣٥/١١/٢١"),
+                licenseExpiryDateAr = json.optString("licenseExpiryDateAr", "٢٠٣٥/١١/٢١").toStrictArabicYmd(),
                 bloodType = json.optString("bloodType", "A+")
             )
         } catch (_: Exception) {

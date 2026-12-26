@@ -372,7 +372,7 @@ private fun PersonalDetailsPanel(user: UserProfile, primary: Color, muted: Color
         ProfileDetailRow("Date of Birth", user.dateOfBirth, primary, muted)
         ProfileDetailRow("Nationality", user.nationality, primary, muted)
         ProfileDetailRow("Place of Birth", user.placeOfBirthEn, primary, muted)
-        ProfileDetailRow("Religion", user.religionEn, primary, muted)
+        ProfileDetailRow("Religion", user.personalReligion.ifBlank { "-" }, primary, muted)
         ProfileDetailRow("Profession", user.professionEn, primary, muted)
         ProfileDetailRow("Sponsor", user.sponsorNameEn, primary, muted)
         ProfileDetailRow("Sponsor ID", user.sponsorId, primary, muted)

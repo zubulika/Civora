@@ -111,6 +111,40 @@ fun String.toEasternArabicDigits(): String {
 }
 
 /**
+ * Converts Eastern Arabic numerals (٠-٩) to ASCII digits (0-9).
+ */
+fun String.toWesternArabicDigits(): String {
+    val eastern = "٠١٢٣٤٥٦٧٨٩"
+    val western = "0123456789"
+    val sb = StringBuilder()
+    for (ch in this) {
+        val idx = eastern.indexOf(ch)
+        if (idx != -1) sb.append(western[idx]) else sb.append(ch)
+    }
+    return sb.toString()
+}
+
+/**
+ * Strictly formats any date string into YYYY/MM/DD (year on the LEFT) in Eastern-Arabic numerals.
+ * Handles both Western and Eastern-Arabic digits and always flips D/M/YYYY -> YYYY/MM/DD.
+ */
+fun String.toStrictArabicYmd(): String {
+    val clean = this.toWesternArabicDigits().trim()
+    if (clean.isEmpty()) return ""
+    val dmy = Regex("""^(\d{1,2})([/\-])(\d{1,2})\2(\d{4})$""").matchEntire(clean)
+    if (dmy != null) {
+        val (d, sep, m, y) = dmy.destructured
+        return "${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}".toEasternArabicDigits()
+    }
+    val ymd = Regex("""^(\d{4})([/\-])(\d{1,2})\2(\d{1,2})$""").matchEntire(clean)
+    if (ymd != null) {
+        val (y, sep, m, d) = ymd.destructured
+        return "${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}".toEasternArabicDigits()
+    }
+    return clean.toEasternArabicDigits()
+}
+
+/**
  * Authentic Saudi Resident ID / Muqeem Digital Document Card.
  * Uses the official Ministry of Interior template background (bg_resident_card.webp)
  * with 1:1 pixel-perfect alignments for the photo cutout, QR code, 1D barcode,
@@ -391,14 +425,14 @@ private fun ArabicDataLayout(user: UserProfile, scale: Float) {
                 rightLabel = "رقم الهوية:",
                 rightValue = user.nationalId.toEasternArabicDigits(),
                 leftLabel = "تاريخ الانتهاء:",
-                leftValue = if (user.expiryDateEn.isNotBlank()) user.expiryDateEn.toEasternArabicDigits() else user.expiryDateAr,
+                leftValue = (user.expiryDateAr.ifBlank { user.expiryDateEn }).toStrictArabicYmd(),
                 scale = scale
             )
 
             // Row 2: Place of Birth (Left col) | Date of Birth (Right col)
             TwoColumnArabicRow(
                 rightLabel = "تاريخ الميلاد:",
-                rightValue = if (user.dateOfBirth.isNotBlank()) user.dateOfBirth.toEasternArabicDigits() else user.dateOfBirthAr,
+                rightValue = (user.dateOfBirthAr.ifBlank { user.dateOfBirth }).toStrictArabicYmd(),
                 leftLabel = "مكان الميلاد:",
                 leftValue = user.placeOfBirthAr,
                 scale = scale

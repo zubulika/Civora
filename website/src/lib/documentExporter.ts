@@ -7,6 +7,28 @@ export const toArabicNumerals = (str: string): string => {
   return str.replace(/\d/g, d => eastern[parseInt(d, 10)] || d);
 };
 
+export const toWesternNumerals = (str: string): string => {
+  if (!str) return '';
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  return str.replace(/[٠-٩]/g, d => String(eastern.indexOf(d)));
+};
+
+export const toArabicYmd = (str: string): string => {
+  if (!str) return '';
+  const clean = toWesternNumerals(str).trim();
+  const dmy = clean.match(/^(\d{1,2})([\/\-])(\d{1,2})\2(\d{4})$/);
+  if (dmy) {
+    const [, d, sep, m, y] = dmy;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  const ymd = clean.match(/^(\d{4})([\/\-])(\d{1,2})\2(\d{1,2})$/);
+  if (ymd) {
+    const [, y, sep, m, d] = ymd;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  return toArabicNumerals(clean);
+};
+
 export type ExportFormat = 'png' | 'jpg' | 'pdf';
 
 /**
@@ -330,8 +352,8 @@ async function renderMuqeemCardCanvas(user: Partial<UserProfile>): Promise<HTMLC
     ctx.fillText(val, rightColX - labelWidth - 12, y);
   };
 
-  const expAr = user.expiryDateEn ? toArabicNumerals(user.expiryDateEn) : (user.expiryDateAr || '');
-  const dobAr = user.dateOfBirth ? toArabicNumerals(user.dateOfBirth) : (user.dateOfBirthAr || '');
+  const expAr = toArabicYmd(user.expiryDateAr || user.expiryDateEn || '');
+  const dobAr = toArabicYmd(user.dateOfBirthAr || user.dateOfBirth || '');
   const natIdAr = toArabicNumerals(user.nationalId || '');
   const sponsorIdAr = toArabicNumerals(user.sponsorId || '');
 
@@ -509,14 +531,14 @@ async function renderDrivingLicenseCanvas(user: Partial<UserProfile>): Promise<H
       labelEn: 'Issue Date:',
       valEn: user.licenseIssueDateEn || '10/03/2026',
       labelAr: 'تاريخ الإصدار:',
-      valAr: user.licenseIssueDateAr || toArabicNumerals(user.licenseIssueDateEn || '10/03/2026'),
+      valAr: toArabicYmd(user.licenseIssueDateAr || user.licenseIssueDateEn || '2026/03/10'),
       forceLtr: true,
     },
     {
       labelEn: 'Date of Birth:',
       valEn: user.dateOfBirth || '10/01/1984',
       labelAr: 'تاريخ الميلاد:',
-      valAr: user.dateOfBirthAr || toArabicNumerals(user.dateOfBirth || '10/01/1984'),
+      valAr: toArabicYmd(user.dateOfBirthAr || user.dateOfBirth || '1984/01/10'),
       forceLtr: true,
     },
     {
@@ -530,7 +552,7 @@ async function renderDrivingLicenseCanvas(user: Partial<UserProfile>): Promise<H
       labelEn: 'Expiry Date:',
       valEn: user.licenseExpiryDateEn || '21/11/2035',
       labelAr: 'تاريخ الانتهاء:',
-      valAr: user.licenseExpiryDateAr || toArabicNumerals(user.licenseExpiryDateEn || '21/11/2035'),
+      valAr: toArabicYmd(user.licenseExpiryDateAr || user.licenseExpiryDateEn || '2035/11/21'),
       forceLtr: true,
     },
     {

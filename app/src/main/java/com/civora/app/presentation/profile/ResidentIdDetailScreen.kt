@@ -111,7 +111,7 @@ fun ResidentIdDetailScreen(
     var editDob by remember(user) { mutableStateOf<String>(user.dateOfBirth) }
     var editMaritalStatus by remember(user) { mutableStateOf<String>(user.maritalStatus) }
     var editTransfers by remember(user) { mutableStateOf<String>(user.sponsorshipTransfers) }
-    var editReligion by remember(user) { mutableStateOf<String>(user.religionEn) }
+    var editReligion by remember(user) { mutableStateOf<String>(user.personalReligion) }
     var editWorkPermit by remember(user) { mutableStateOf<String>(user.workPermit) }
     var editBiometrics by remember(user) { mutableStateOf<String>(user.biometricsCollected) }
     var editTravelStatus by remember(user) { mutableStateOf<String>(user.travelStatus) }
@@ -146,7 +146,7 @@ fun ResidentIdDetailScreen(
             dateOfBirth = editDob.trim(),
             maritalStatus = editMaritalStatus.trim(),
             sponsorshipTransfers = editTransfers.trim(),
-            religionEn = editReligion.trim(),
+            personalReligion = editReligion.trim(),
             workPermit = editWorkPermit.trim(),
             biometricsCollected = editBiometrics.trim(),
             travelStatus = editTravelStatus.trim(),
@@ -271,7 +271,7 @@ fun ResidentIdDetailScreen(
                                 PersonalDetailField("Date of Birth", user.dateOfBirth, textMuted, textPrimary)
                                 PersonalDetailField("Marital Status", user.maritalStatus, textMuted, textPrimary)
                                 PersonalDetailField("No. of sponsorship transfers", user.sponsorshipTransfers, textMuted, textPrimary)
-                                PersonalDetailField("Religion", user.religionEn, textMuted, textPrimary)
+                                PersonalDetailField("Religion", user.personalReligion.ifBlank { "-" }, textMuted, textPrimary)
                                 PersonalDetailField("Work Permit", user.workPermit, textMuted, textPrimary)
                                 PersonalDetailField("Biometrics Collected", user.biometricsCollected, textMuted, textPrimary)
                                 PersonalDetailField("Travel Status", user.travelStatus, textMuted, textPrimary)

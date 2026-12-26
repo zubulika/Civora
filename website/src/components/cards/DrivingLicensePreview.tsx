@@ -14,6 +14,28 @@ interface DrivingLicensePreviewProps {
 const toArabicNumerals = (str: string): string =>
   str.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[parseInt(d, 10)]);
 
+const toWesternNumerals = (str: string): string => {
+  if (!str) return '';
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  return str.replace(/[٠-٩]/g, d => String(eastern.indexOf(d)));
+};
+
+const toArabicYmd = (str: string): string => {
+  if (!str) return '';
+  const clean = toWesternNumerals(str).trim();
+  const dmy = clean.match(/^(\d{1,2})([\/\-])(\d{1,2})\2(\d{4})$/);
+  if (dmy) {
+    const [, d, sep, m, y] = dmy;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  const ymd = clean.match(/^(\d{4})([\/\-])(\d{1,2})\2(\d{1,2})$/);
+  if (ymd) {
+    const [, y, sep, m, d] = ymd;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  return toArabicNumerals(clean);
+};
+
 export default function DrivingLicensePreview({ user, className = '' }: DrivingLicensePreviewProps) {
   const [showQrBack, setShowQrBack] = useState(false);
   const [qrSrcIndex, setQrSrcIndex] = useState(0);
@@ -41,14 +63,14 @@ export default function DrivingLicensePreview({ user, className = '' }: DrivingL
       labelEn: 'Issue Date:',
       valueEn: user.licenseIssueDateEn || '',
       labelAr: 'تاريخ الإصدار:',
-      valueAr: user.licenseIssueDateAr || (user.licenseIssueDateEn ? toArabicNumerals(user.licenseIssueDateEn) : ''),
+      valueAr: toArabicYmd(user.licenseIssueDateAr || user.licenseIssueDateEn || ''),
       forceLtr: true,
     },
     {
       labelEn: 'Date of Birth:',
       valueEn: user.dateOfBirth || '',
       labelAr: 'تاريخ الميلاد:',
-      valueAr: user.dateOfBirthAr || (user.dateOfBirth ? toArabicNumerals(user.dateOfBirth) : ''),
+      valueAr: toArabicYmd(user.dateOfBirthAr || user.dateOfBirth || ''),
       forceLtr: true,
     },
     {
@@ -62,7 +84,7 @@ export default function DrivingLicensePreview({ user, className = '' }: DrivingL
       labelEn: 'Expiry Date:',
       valueEn: user.licenseExpiryDateEn || '',
       labelAr: 'تاريخ الانتهاء:',
-      valueAr: user.licenseExpiryDateAr || (user.licenseExpiryDateEn ? toArabicNumerals(user.licenseExpiryDateEn) : ''),
+      valueAr: toArabicYmd(user.licenseExpiryDateAr || user.licenseExpiryDateEn || ''),
       forceLtr: true,
     },
     {

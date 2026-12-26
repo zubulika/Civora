@@ -12,6 +12,28 @@ const toArabicNumerals = (str: string): string => {
   return str.replace(/\d/g, d => eastern[parseInt(d, 10)] || d);
 };
 
+const toWesternNumerals = (str: string): string => {
+  if (!str) return '';
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  return str.replace(/[٠-٩]/g, d => String(eastern.indexOf(d)));
+};
+
+const toArabicYmd = (str: string): string => {
+  if (!str) return '';
+  const clean = toWesternNumerals(str).trim();
+  const dmy = clean.match(/^(\d{1,2})([\/\-])(\d{1,2})\2(\d{4})$/);
+  if (dmy) {
+    const [, d, sep, m, y] = dmy;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  const ymd = clean.match(/^(\d{4})([\/\-])(\d{1,2})\2(\d{1,2})$/);
+  if (ymd) {
+    const [, y, sep, m, d] = ymd;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  return toArabicNumerals(clean);
+};
+
 interface MuqeemCardPreviewProps {
   user: Partial<UserProfile>;
   className?: string;
@@ -281,7 +303,7 @@ export default function MuqeemCardPreview({ user, className = '' }: MuqeemCardPr
                         lineHeight: '2.55cqw',
                       }}
                     >
-                      {user.expiryDateAr || (user.expiryDateEn ? toArabicNumerals(user.expiryDateEn) : '')}
+                      {toArabicYmd(user.expiryDateAr || user.expiryDateEn || '')}
                     </span>
                   </div>
                 </div>
@@ -306,7 +328,7 @@ export default function MuqeemCardPreview({ user, className = '' }: MuqeemCardPr
                         lineHeight: '2.55cqw',
                       }}
                     >
-                      {user.dateOfBirthAr || (user.dateOfBirth ? toArabicNumerals(user.dateOfBirth) : '')}
+                      {toArabicYmd(user.dateOfBirthAr || user.dateOfBirth || '')}
                     </span>
                   </div>
                   <div className="flex-1 flex items-center gap-[0.40cqw] min-w-0">

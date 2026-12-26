@@ -1,6 +1,7 @@
 package com.civora.app.data.firebase
 
 import com.civora.app.core.components.toEasternArabicDigits
+import com.civora.app.core.components.toStrictArabicYmd
 import com.civora.app.core.model.DigitalDocument
 import com.civora.app.core.model.DocumentStatus
 import com.civora.app.core.model.DocumentType
@@ -19,10 +20,14 @@ object FirestoreMappers {
 
     fun toUserProfile(doc: DocumentSnapshot): UserProfile? {
         return try {
-            val dob = doc.getString("dateOfBirth") ?: "1988/02/03"
-            val expEn = doc.getString("expiryDateEn") ?: "2026/10/08"
-            val licIssueEn = doc.getString("licenseIssueDateEn") ?: "10/03/2026"
-            val licExpEn = doc.getString("licenseExpiryDateEn") ?: "21/11/2035"
+            val rawDob = doc.getString("dateOfBirth")
+            val rawExpEn = doc.getString("expiryDateEn")
+            val dob = rawDob ?: "03/02/1988"
+            val expEn = rawExpEn ?: "08/10/2026"
+            val rawLicIssueEn = doc.getString("licenseIssueDateEn")
+            val rawLicExpEn = doc.getString("licenseExpiryDateEn")
+            val licIssueEn = rawLicIssueEn ?: "10/03/2026"
+            val licExpEn = rawLicExpEn ?: "21/11/2035"
 
             UserProfile(
                 id = doc.getString("id") ?: doc.id,
@@ -32,7 +37,7 @@ object FirestoreMappers {
                 fullNameEn = doc.getString("fullNameEn") ?: "",
                 fullNameAr = doc.getString("fullNameAr") ?: "",
                 dateOfBirth = dob,
-                dateOfBirthAr = doc.getString("dateOfBirthAr") ?: dob.toEasternArabicDigits(),
+                dateOfBirthAr = (doc.getString("dateOfBirthAr") ?: rawDob ?: "1988/02/03").toStrictArabicYmd(),
                 dateOfBirthHijri = doc.getString("dateOfBirthHijri") ?: "1408/10/18",
                 nationality = doc.getString("nationality") ?: "Bangladesh",
                 nationalityAr = doc.getString("nationalityAr") ?: "بنجلاديش",
@@ -40,6 +45,7 @@ object FirestoreMappers {
                 placeOfBirthAr = doc.getString("placeOfBirthAr") ?: "بنجلاديش",
                 religionEn = doc.getString("religionEn") ?: "Islam",
                 religionAr = doc.getString("religionAr") ?: "الاسلام",
+                personalReligion = doc.getString("personalReligion") ?: "",
                 professionEn = doc.getString("professionEn") ?: "Laundry Worker",
                 professionAr = doc.getString("professionAr") ?: "عامل غسيل ملابس",
                 sponsorId = doc.getString("sponsorId") ?: "7034884309",
@@ -49,7 +55,7 @@ object FirestoreMappers {
                 issuePlace = doc.getString("issuePlace") ?: "شركة العلم لامن المعلومات",
                 workPlaceAr = doc.getString("workPlaceAr") ?: "منطقة الرياض",
                 expiryDateEn = expEn,
-                expiryDateAr = doc.getString("expiryDateAr") ?: expEn.toEasternArabicDigits(),
+                expiryDateAr = (doc.getString("expiryDateAr") ?: rawExpEn ?: "2026/10/08").toStrictArabicYmd(),
                 versionNumber = doc.getString("versionNumber") ?: "٢",
                 expiryDateDigits = doc.getString("expiryDateDigits") ?: "081026",
                 issueDateDigits = doc.getString("issueDateDigits") ?: "070926",
@@ -92,9 +98,9 @@ object FirestoreMappers {
                 licenseTypeEn = doc.getString("licenseTypeEn") ?: "Private",
                 licenseTypeAr = doc.getString("licenseTypeAr") ?: "خصوصي",
                 licenseIssueDateEn = licIssueEn,
-                licenseIssueDateAr = doc.getString("licenseIssueDateAr") ?: licIssueEn.toEasternArabicDigits(),
+                licenseIssueDateAr = (doc.getString("licenseIssueDateAr") ?: rawLicIssueEn ?: "2026/03/10").toStrictArabicYmd(),
                 licenseExpiryDateEn = licExpEn,
-                licenseExpiryDateAr = doc.getString("licenseExpiryDateAr") ?: licExpEn.toEasternArabicDigits(),
+                licenseExpiryDateAr = (doc.getString("licenseExpiryDateAr") ?: rawLicExpEn ?: "2035/11/21").toStrictArabicYmd(),
                 bloodType = doc.getString("bloodType") ?: "A+"
             )
         } catch (e: Exception) {

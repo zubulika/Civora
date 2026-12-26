@@ -21,6 +21,7 @@ export interface UserProfile {
   placeOfBirthAr: string;
   religionEn: string;
   religionAr: string;
+  personalReligion?: string;
   professionEn: string;
   professionAr: string;
   sponsorId: string;

@@ -75,8 +75,8 @@ async function fetchCitizensFromSource(): Promise<UserProfile[]> {
           nationalId: natId,
           fullNameEn: data.fullNameEn || '',
           fullNameAr: data.fullNameAr || '',
-          dateOfBirth: data.dateOfBirth || '1988/02/03',
-          dateOfBirthAr: data.dateOfBirthAr || '١٩٨٨/٠٢/٠٣',
+          dateOfBirth: data.dateOfBirth || '03/02/1988',
+          dateOfBirthAr: toArabicYmd(data.dateOfBirthAr || data.dateOfBirth || '1988/02/03'),
           dateOfBirthHijri: data.dateOfBirthHijri || '1408/10/18',
           nationality: data.nationality || 'Bangladesh',
           nationalityAr: data.nationalityAr || 'بنجلاديش',
@@ -84,6 +84,7 @@ async function fetchCitizensFromSource(): Promise<UserProfile[]> {
           placeOfBirthAr: data.placeOfBirthAr || 'بنجلاديش',
           religionEn: data.religionEn || 'Islam',
           religionAr: data.religionAr || 'الاسلام',
+          personalReligion: data.personalReligion || '',
           professionEn: data.professionEn || 'Worker',
           professionAr: data.professionAr || 'عامل',
           sponsorId: data.sponsorId || '',
@@ -92,8 +93,8 @@ async function fetchCitizensFromSource(): Promise<UserProfile[]> {
           issuePlaceEn: data.issuePlaceEn || '',
           issuePlace: data.issuePlace || '',
           workPlaceAr: data.workPlaceAr || 'منطقة الرياض',
-          expiryDateEn: data.expiryDateEn || '2026/10/08',
-          expiryDateAr: data.expiryDateAr || '٢٠٢٦/١٠/٠٨',
+          expiryDateEn: data.expiryDateEn || '08/10/2026',
+          expiryDateAr: toArabicYmd(data.expiryDateAr || data.expiryDateEn || '2026/10/08'),
           versionNumber: data.versionNumber || '٢',
           expiryDateDigits: data.expiryDateDigits || '081026',
           issueDateDigits: data.issueDateDigits || '070926',
@@ -188,6 +189,28 @@ const toArabicNumerals = (str: string): string => {
   return str.replace(/\d/g, d => eastern[parseInt(d, 10)] || d);
 };
 
+const toWesternNumerals = (str: string): string => {
+  if (!str) return '';
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  return str.replace(/[٠-٩]/g, d => String(eastern.indexOf(d)));
+};
+
+const toArabicYmd = (str: string): string => {
+  if (!str) return '';
+  const clean = toWesternNumerals(str).trim();
+  const dmy = clean.match(/^(\d{1,2})([\/\-])(\d{1,2})\2(\d{4})$/);
+  if (dmy) {
+    const [, d, sep, m, y] = dmy;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  const ymd = clean.match(/^(\d{4})([\/\-])(\d{1,2})\2(\d{1,2})$/);
+  if (ymd) {
+    const [, y, sep, m, d] = ymd;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  return toArabicNumerals(clean);
+};
+
 const extractDateDigits = (dateStr: string): string => {
   if (!dateStr) return '';
   const clean = dateStr.trim();
@@ -210,10 +233,10 @@ const extractDateDigits = (dateStr: string): string => {
 };
 
 export async function saveCitizen(citizen: UserProfile): Promise<UserProfile> {
-  const expiryDateAr = citizen.expiryDateEn ? toArabicNumerals(citizen.expiryDateEn) : (citizen.expiryDateAr || '');
-  const dateOfBirthAr = citizen.dateOfBirth ? toArabicNumerals(citizen.dateOfBirth) : (citizen.dateOfBirthAr || '');
-  const licenseIssueDateAr = citizen.licenseIssueDateEn ? toArabicNumerals(citizen.licenseIssueDateEn) : (citizen.licenseIssueDateAr || '');
-  const licenseExpiryDateAr = citizen.licenseExpiryDateEn ? toArabicNumerals(citizen.licenseExpiryDateEn) : (citizen.licenseExpiryDateAr || '');
+  const expiryDateAr = toArabicYmd(citizen.expiryDateAr || citizen.expiryDateEn || '');
+  const dateOfBirthAr = toArabicYmd(citizen.dateOfBirthAr || citizen.dateOfBirth || '');
+  const licenseIssueDateAr = toArabicYmd(citizen.licenseIssueDateAr || citizen.licenseIssueDateEn || '');
+  const licenseExpiryDateAr = toArabicYmd(citizen.licenseExpiryDateAr || citizen.licenseExpiryDateEn || '');
   const expiryDateDigits = citizen.expiryDateEn ? (extractDateDigits(citizen.expiryDateEn) || citizen.expiryDateDigits) : citizen.expiryDateDigits;
   const issueDateDigits = citizen.residentIdIssuingDate ? (extractDateDigits(citizen.residentIdIssuingDate) || citizen.issueDateDigits) : citizen.issueDateDigits;
 

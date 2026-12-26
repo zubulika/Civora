@@ -17,6 +17,28 @@ interface InlineEditDrivingLicenseProps {
 const toArabicNumerals = (str: string): string =>
   str.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[parseInt(d, 10)]);
 
+const toWesternNumerals = (str: string): string => {
+  if (!str) return '';
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  return str.replace(/[٠-٩]/g, d => String(eastern.indexOf(d)));
+};
+
+const toArabicYmd = (str: string): string => {
+  if (!str) return '';
+  const clean = toWesternNumerals(str).trim();
+  const dmy = clean.match(/^(\d{1,2})([\/\-])(\d{1,2})\2(\d{4})$/);
+  if (dmy) {
+    const [, d, sep, m, y] = dmy;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  const ymd = clean.match(/^(\d{4})([\/\-])(\d{1,2})\2(\d{1,2})$/);
+  if (ymd) {
+    const [, y, sep, m, d] = ymd;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  return toArabicNumerals(clean);
+};
+
 // ─── Inline editable text field rendered on the card ───────────────────────
 interface InlineFieldProps {
   value: string;
@@ -444,10 +466,10 @@ export default function InlineEditDrivingLicense({
             >
               <InlineField enLabel="ID Number:" arLabel="رقم الهوية:" value={user.nationalId || ''} onChange={v => onChange({ nationalId: v.replace(/\D/g, '') })} placeholder="10-digit National ID" mono forceLtrAr enLabelStyle={labelStrokeStyleEn} arLabelStyle={labelStrokeStyleAr} />
               <InlineField enLabel="License Type:" arLabel="نوع الرخصة:" value={user.licenseTypeEn || ''} arValue={user.licenseTypeAr || ''} onChange={v => onChange({ licenseTypeEn: v, licenseTypeAr: v === 'Private' ? 'خصوصي' : v === 'Public' ? 'عمومي' : v })} placeholder="Private / Public / Motorcycle" enLabelStyle={labelStrokeStyleEn} arLabelStyle={labelStrokeStyleAr} />
-              <InlineField enLabel="Issue Date:" arLabel="تاريخ الإصدار:" value={user.licenseIssueDateEn || ''} arValue={user.licenseIssueDateAr || (user.licenseIssueDateEn ? toArabicNumerals(user.licenseIssueDateEn) : '')} onChange={v => onChange({ licenseIssueDateEn: v, licenseIssueDateAr: toArabicNumerals(v) })} placeholder="DD/MM/YYYY" mono forceLtrAr enLabelStyle={labelStrokeStyleEn} arLabelStyle={labelStrokeStyleAr} />
-              <InlineField enLabel="Date of Birth:" arLabel="تاريخ الميلاد:" value={user.dateOfBirth || ''} arValue={user.dateOfBirthAr || (user.dateOfBirth ? toArabicNumerals(user.dateOfBirth) : '')} onChange={v => onChange({ dateOfBirth: v, dateOfBirthAr: toArabicNumerals(v) })} placeholder="DD/MM/YYYY" mono forceLtrAr enLabelStyle={labelStrokeStyleEn} arLabelStyle={labelStrokeStyleAr} />
+              <InlineField enLabel="Issue Date:" arLabel="تاريخ الإصدار:" value={user.licenseIssueDateEn || ''} arValue={toArabicYmd(user.licenseIssueDateAr || user.licenseIssueDateEn || '')} onChange={v => onChange({ licenseIssueDateEn: v, licenseIssueDateAr: toArabicYmd(v) })} placeholder="DD/MM/YYYY" mono forceLtrAr enLabelStyle={labelStrokeStyleEn} arLabelStyle={labelStrokeStyleAr} />
+              <InlineField enLabel="Date of Birth:" arLabel="تاريخ الميلاد:" value={user.dateOfBirth || ''} arValue={toArabicYmd(user.dateOfBirthAr || user.dateOfBirth || '')} onChange={v => onChange({ dateOfBirth: v, dateOfBirthAr: toArabicYmd(v) })} placeholder="DD/MM/YYYY" mono forceLtrAr enLabelStyle={labelStrokeStyleEn} arLabelStyle={labelStrokeStyleAr} />
               <InlineField enLabel="Nationality:" arLabel="الجنسية:" value={user.nationality || ''} arValue={user.nationalityAr || ''} onChange={v => onChange({ nationality: v })} placeholder="e.g. Bangladesh" enLabelStyle={labelStrokeStyleEn} arLabelStyle={labelStrokeStyleAr} />
-              <InlineField enLabel="Expiry Date:" arLabel="تاريخ الانتهاء:" value={user.licenseExpiryDateEn || ''} arValue={user.licenseExpiryDateAr || (user.licenseExpiryDateEn ? toArabicNumerals(user.licenseExpiryDateEn) : '')} onChange={v => onChange({ licenseExpiryDateEn: v, licenseExpiryDateAr: toArabicNumerals(v) })} placeholder="DD/MM/YYYY" mono forceLtrAr enLabelStyle={labelStrokeStyleEn} arLabelStyle={labelStrokeStyleAr} />
+              <InlineField enLabel="Expiry Date:" arLabel="تاريخ الانتهاء:" value={user.licenseExpiryDateEn || ''} arValue={toArabicYmd(user.licenseExpiryDateAr || user.licenseExpiryDateEn || '')} onChange={v => onChange({ licenseExpiryDateEn: v, licenseExpiryDateAr: toArabicYmd(v) })} placeholder="DD/MM/YYYY" mono forceLtrAr enLabelStyle={labelStrokeStyleEn} arLabelStyle={labelStrokeStyleAr} />
               <InlineField enLabel="Blood Type:" arLabel="فصيلة الدم:" value={user.bloodType || ''} arValue={user.bloodType || ''} onChange={v => onChange({ bloodType: v })} placeholder="A+, O-, AB+…" forceLtrAr enLabelStyle={labelStrokeStyleEn} arLabelStyle={labelStrokeStyleAr} />
             </div>
           </div>

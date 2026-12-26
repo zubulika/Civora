@@ -14,6 +14,34 @@ export const toArabicNumerals = (str: string): string => {
   return str.replace(/\d/g, d => eastern[parseInt(d, 10)] || d);
 };
 
+export const toWesternNumerals = (str: string): string => {
+  if (!str) return '';
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  return str.replace(/[٠-٩]/g, d => String(eastern.indexOf(d)));
+};
+
+export const toArabicYmd = (str: string): string => {
+  if (!str) return '';
+  const clean = toWesternNumerals(str).trim();
+  const dmy = clean.match(/^(\d{1,2})([\/\-])(\d{1,2})\2(\d{4})$/);
+  if (dmy) {
+    const [, d, sep, m, y] = dmy;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  return toArabicNumerals(clean);
+};
+
+export const toEnglishDmy = (str: string): string => {
+  if (!str) return '';
+  const clean = toWesternNumerals(str).trim();
+  const ymd = clean.match(/^(\d{4})([\/\-])(\d{1,2})\2(\d{1,2})$/);
+  if (ymd) {
+    const [, y, sep, m, d] = ymd;
+    return `${d.padStart(2, '0')}${sep}${m.padStart(2, '0')}${sep}${y}`;
+  }
+  return clean;
+};
+
 export const extractDateDigits = (dateStr: string): string => {
   if (!dateStr) return '';
   const clean = dateStr.trim();
@@ -535,12 +563,13 @@ export default function InlineEditMuqeemCard({
                   <div className="flex-1 min-w-0">
                     <RowField
                       label="تاريخ الانتهاء:"
-                      value={user.expiryDateAr || (user.expiryDateEn ? toArabicNumerals(user.expiryDateEn) : '')}
+                      value={toArabicYmd(user.expiryDateAr || user.expiryDateEn || '')}
                       onChange={v => {
                         const ar = toArabicNumerals(v);
-                        const digits = extractDateDigits(v);
+                        const en = toEnglishDmy(v);
+                        const digits = extractDateDigits(en);
                         onChange({
-                          expiryDateEn: v,
+                          expiryDateEn: en,
                           expiryDateAr: ar,
                           expiryDateDigits: digits || user.expiryDateDigits || '081026',
                         });
@@ -556,11 +585,11 @@ export default function InlineEditMuqeemCard({
                   <div className="flex-[1.12] min-w-0">
                     <RowField
                       label="تاريخ الميلاد:"
-                      value={user.dateOfBirthAr || (user.dateOfBirth ? toArabicNumerals(user.dateOfBirth) : '')}
+                      value={toArabicYmd(user.dateOfBirthAr || user.dateOfBirth || '')}
                       onChange={v => {
                         const ar = toArabicNumerals(v);
                         onChange({
-                          dateOfBirth: v,
+                          dateOfBirth: toEnglishDmy(v),
                           dateOfBirthAr: ar,
                         });
                       }}
@@ -694,16 +723,16 @@ export default function InlineEditMuqeemCard({
                   <div className="flex-1 min-w-0">
                     <RowField
                       label="Expiry Date:"
-                      value={user.expiryDateEn || (user.expiryDateAr ? toArabicNumerals(user.expiryDateAr) : '')}
+                      value={user.expiryDateEn || (user.expiryDateAr ? toEnglishDmy(user.expiryDateAr) : '')}
                       onChange={v => {
                         const digits = extractDateDigits(v);
                         onChange({
                           expiryDateEn: v,
-                          expiryDateAr: toArabicNumerals(v),
+                          expiryDateAr: toArabicYmd(v),
                           expiryDateDigits: digits || user.expiryDateDigits || '081026',
                         });
                       }}
-                      placeholder="YYYY/MM/DD"
+                      placeholder="DD/MM/YYYY"
                       mono
                       isEnglish
                     />
@@ -715,9 +744,9 @@ export default function InlineEditMuqeemCard({
                   <div className="flex-[1.25] min-w-0">
                     <RowField
                       label="Date of Birth :"
-                      value={user.dateOfBirth || (user.dateOfBirthAr ? toArabicNumerals(user.dateOfBirthAr) : '')}
-                      onChange={v => onChange({ dateOfBirth: v, dateOfBirthAr: toArabicNumerals(v) })}
-                      placeholder="YYYY/MM/DD"
+                      value={user.dateOfBirth || (user.dateOfBirthAr ? toEnglishDmy(user.dateOfBirthAr) : '')}
+                      onChange={v => onChange({ dateOfBirth: v, dateOfBirthAr: toArabicYmd(v) })}
+                      placeholder="DD/MM/YYYY"
                       mono
                       isEnglish
                     />

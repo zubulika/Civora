@@ -474,14 +474,14 @@ fun DynamicDrivingLicenseCard(
                     labelEn = "Issue Date:",
                     valueEn = user.licenseIssueDateEn.ifEmpty { "10/03/2026" },
                     labelAr = "تاريخ الإصدار:",
-                    valueAr = user.licenseIssueDateAr.ifEmpty { user.licenseIssueDateEn.ifEmpty { "10/03/2026" }.toEasternArabicDigits() },
+                    valueAr = (user.licenseIssueDateAr.ifEmpty { user.licenseIssueDateEn.ifEmpty { "2026/03/10" } }).toStrictArabicYmd(),
                     forceLtrValueAr = true
                 ),
                 DrivingLicenseField(
                     labelEn = "Date of Birth:",
                     valueEn = user.dateOfBirth.ifEmpty { "10/01/1984" },
                     labelAr = "تاريخ الميلاد:",
-                    valueAr = user.dateOfBirthAr.ifEmpty { user.dateOfBirth.ifEmpty { "10/01/1984" }.toEasternArabicDigits() },
+                    valueAr = (user.dateOfBirthAr.ifEmpty { user.dateOfBirth.ifEmpty { "1984/01/10" } }).toStrictArabicYmd(),
                     forceLtrValueAr = true
                 ),
                 DrivingLicenseField(
@@ -494,7 +494,7 @@ fun DynamicDrivingLicenseCard(
                     labelEn = "Expiry Date:",
                     valueEn = user.licenseExpiryDateEn.ifEmpty { "21/11/2035" },
                     labelAr = "تاريخ الانتهاء:",
-                    valueAr = user.licenseExpiryDateAr.ifEmpty { user.licenseExpiryDateEn.ifEmpty { "21/11/2035" }.toEasternArabicDigits() },
+                    valueAr = (user.licenseExpiryDateAr.ifEmpty { user.licenseExpiryDateEn.ifEmpty { "2035/11/21" } }).toStrictArabicYmd(),
                     forceLtrValueAr = true
                 ),
                 DrivingLicenseField(

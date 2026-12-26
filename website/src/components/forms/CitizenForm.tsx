@@ -27,6 +27,18 @@ const toArabicNumerals = (str: string): string => {
   return str.replace(/\d/g, d => eastern[parseInt(d, 10)] || d);
 };
 
+/** Converts DD/MM/YYYY English dates to YYYY/MM/DD in Eastern-Arabic digits; otherwise converts digits in place. */
+const toArabicYmd = (str: string): string => {
+  if (!str) return '';
+  const clean = str.trim();
+  const dmy = clean.match(/^(\d{1,2})([\/\-])(\d{1,2})\2(\d{4})$/);
+  if (dmy) {
+    const [, d, sep, m, y] = dmy;
+    return toArabicNumerals(`${y}${sep}${m.padStart(2, '0')}${sep}${d.padStart(2, '0')}`);
+  }
+  return toArabicNumerals(clean);
+};
+
 const extractDateDigits = (dateStr: string): string => {
   if (!dateStr) return '';
   const clean = dateStr.trim();
@@ -99,6 +111,7 @@ export default function CitizenForm({
     sponsorshipTransfers: initialData?.sponsorshipTransfers ?? '',
     religionEn: initialData?.religionEn ?? '',
     religionAr: initialData?.religionAr ?? '',
+    personalReligion: initialData?.personalReligion ?? '',
     workPermit: initialData?.workPermit ?? '',
     biometricsCollected: initialData?.biometricsCollected ?? 'Yes',
     travelStatus: initialData?.travelStatus ?? 'Inside Kingdom',
@@ -362,7 +375,7 @@ export default function CitizenForm({
       )}
 
       {/* ── 2. Personal Details ── */}
-      {isSectionVisible('PERSONAL', '2. Personal Details', ['personal details', 'name', 'full name', 'birth city', 'birth country', 'date of birth', 'marital status', 'sponsorship transfers', 'work permit', 'biometrics collected', 'travel status']) && (
+      {isSectionVisible('PERSONAL', '2. Personal Details', ['personal details', 'name', 'full name', 'birth city', 'birth country', 'date of birth', 'marital status', 'sponsorship transfers', 'religion', 'work permit', 'biometrics collected', 'travel status']) && (
       <div className={CARD_CLASSES}>
         <div className="flex items-center gap-2.5 pb-4 mb-5 border-b border-slate-100">
           <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold border border-emerald-100/80">
@@ -432,30 +445,32 @@ export default function CitizenForm({
 
           {/* Date of Birth */}
           <div>
-            <label className={LABEL_CLASSES}>Date of Birth (Gregorian & Hijri)</label>
+            <label className={LABEL_CLASSES}>Date of Birth (English & Arabic)</label>
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
+                dir="ltr"
                 value={formData.dateOfBirth}
                 onChange={(e) => {
                   const val = e.target.value;
                   const updated = {
                     ...formData,
                     dateOfBirth: val,
-                    dateOfBirthAr: toArabicNumerals(val)
+                    dateOfBirthAr: toArabicYmd(val)
                   };
                   setFormData(updated);
                   onChange?.(updated);
                 }}
-                placeholder="Gregorian: YYYY/MM/DD"
+                placeholder="English: DD/MM/YYYY"
                 className={`${INPUT_CLASSES} font-mono`}
               />
               <input
                 type="text"
-                value={formData.dateOfBirthHijri}
-                onChange={(e) => handleChange('dateOfBirthHijri', e.target.value)}
-                placeholder="Hijri: YYYY/MM/DD"
-                className={`${INPUT_CLASSES} font-mono`}
+                dir="ltr"
+                value={formData.dateOfBirthAr || ''}
+                onChange={(e) => handleChange('dateOfBirthAr', e.target.value)}
+                placeholder="Arabic: YYYY/MM/DD"
+                className={`${INPUT_CLASSES} font-mono font-bold text-right`}
               />
             </div>
           </div>
@@ -523,6 +538,19 @@ export default function CitizenForm({
               <option value="Inside Kingdom">Inside Kingdom (داخل المملكة)</option>
               <option value="Outside Kingdom">Outside Kingdom (خارج المملكة)</option>
             </select>
+          </div>
+
+          {/* Religion (Personal Details - separate from ID card) */}
+          <div>
+            <label className={LABEL_CLASSES}>Religion (Personal Details — English)</label>
+            <input
+              type="text"
+              dir="ltr"
+              value={formData.personalReligion || ''}
+              onChange={(e) => handleChange('personalReligion', e.target.value)}
+              placeholder="e.g. Islam, Christian, Hindu"
+              className={INPUT_CLASSES}
+            />
           </div>
         </div>
       </div>
@@ -824,13 +852,13 @@ export default function CitizenForm({
                 const updated = {
                   ...formData,
                   expiryDateEn: val,
-                  expiryDateAr: toArabicNumerals(val),
+                  expiryDateAr: toArabicYmd(val),
                   ...(digits ? { expiryDateDigits: digits } : {})
                 };
                 setFormData(updated);
                 onChange?.(updated);
               }}
-              placeholder="YYYY/MM/DD (e.g. 2026/10/08)"
+              placeholder="DD/MM/YYYY (e.g. 08/10/2026)"
               className={`${INPUT_CLASSES} font-mono`}
             />
           </div>
@@ -953,7 +981,7 @@ export default function CitizenForm({
                   const updated = {
                     ...formData,
                     licenseIssueDateEn: val,
-                    licenseIssueDateAr: toArabicNumerals(val)
+                    licenseIssueDateAr: toArabicYmd(val)
                   };
                   setFormData(updated);
                   onChange?.(updated);
@@ -969,7 +997,7 @@ export default function CitizenForm({
                 dir="ltr"
                 value={formData.licenseIssueDateAr || ''}
                 onChange={(e) => handleChange('licenseIssueDateAr', e.target.value)}
-                placeholder="١٠/٠٣/١٤٤٧  (Eastern-Arabic digits)"
+                placeholder="٢٠٢٦/٠٣/١٠  (YYYY/MM/DD)"
                 className={`${INPUT_CLASSES} font-mono font-bold text-right`}
               />
             </div>
@@ -985,7 +1013,7 @@ export default function CitizenForm({
                   const updated = {
                     ...formData,
                     licenseExpiryDateEn: val,
-                    licenseExpiryDateAr: toArabicNumerals(val)
+                    licenseExpiryDateAr: toArabicYmd(val)
                   };
                   setFormData(updated);
                   onChange?.(updated);
@@ -1001,7 +1029,7 @@ export default function CitizenForm({
                 dir="ltr"
                 value={formData.licenseExpiryDateAr || ''}
                 onChange={(e) => handleChange('licenseExpiryDateAr', e.target.value)}
-                placeholder="٢١/١١/١٤٥٧  (Eastern-Arabic digits)"
+                placeholder="٢٠٣٥/١١/٢١  (YYYY/MM/DD)"
                 className={`${INPUT_CLASSES} font-mono font-bold text-right`}
               />
             </div>

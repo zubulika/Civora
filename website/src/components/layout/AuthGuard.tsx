@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAdminAuth } from '@/context/AuthContext';
 import { preloadAdminData } from '@/lib/firestoreService';
+import { getSafeReturnPath } from '@/lib/navigation';
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -17,9 +18,12 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     if (isLoading) return;
 
     if (!isAuthenticated && !isLoginPage) {
-      router.replace('/login');
+      const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      const returnPath = getSafeReturnPath(currentPath) || '/';
+      router.replace(`/login?next=${encodeURIComponent(returnPath)}`);
     } else if (isAuthenticated && isLoginPage) {
-      router.replace('/');
+      const returnPath = getSafeReturnPath(new URLSearchParams(window.location.search).get('next'));
+      router.replace(returnPath || '/');
     }
   }, [isAuthenticated, isLoading, isLoginPage, router]);
 

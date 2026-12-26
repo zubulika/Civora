@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Shield, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useAdminAuth } from '@/context/AuthContext';
+import { getSafeReturnPath } from '@/lib/navigation';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -23,7 +24,8 @@ export default function LoginPage() {
     try {
       const result = await login(email, password);
       if (result.success) {
-        router.replace('/');
+        const returnPath = getSafeReturnPath(new URLSearchParams(window.location.search).get('next'));
+        router.replace(returnPath || '/');
       } else {
         setError(result.error || 'Incorrect email or password.');
       }

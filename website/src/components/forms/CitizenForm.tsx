@@ -966,11 +966,11 @@ export default function CitizenForm({
               <label className={LABEL_CLASSES}>License Issue Date — Arabic (بالأرقام العربية)</label>
               <input
                 type="text"
-                dir="rtl"
+                dir="ltr"
                 value={formData.licenseIssueDateAr || ''}
                 onChange={(e) => handleChange('licenseIssueDateAr', e.target.value)}
                 placeholder="١٠/٠٣/١٤٤٧  (Eastern-Arabic digits)"
-                className={`${INPUT_CLASSES} font-mono font-bold`}
+                className={`${INPUT_CLASSES} font-mono font-bold text-right`}
               />
             </div>
 
@@ -998,11 +998,11 @@ export default function CitizenForm({
               <label className={LABEL_CLASSES}>License Expiry Date — Arabic (بالأرقام العربية)</label>
               <input
                 type="text"
-                dir="rtl"
+                dir="ltr"
                 value={formData.licenseExpiryDateAr || ''}
                 onChange={(e) => handleChange('licenseExpiryDateAr', e.target.value)}
                 placeholder="٢١/١١/١٤٥٧  (Eastern-Arabic digits)"
-                className={`${INPUT_CLASSES} font-mono font-bold`}
+                className={`${INPUT_CLASSES} font-mono font-bold text-right`}
               />
             </div>
 

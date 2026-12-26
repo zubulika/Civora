@@ -76,7 +76,8 @@ private data class DrivingLicenseField(
     val labelEn: String,
     val valueEn: String,
     val labelAr: String,
-    val valueAr: String
+    val valueAr: String,
+    val forceLtrValueAr: Boolean = false
 )
 
 @Composable
@@ -460,7 +461,8 @@ fun DynamicDrivingLicenseCard(
                     labelEn = "ID Number:",
                     valueEn = user.nationalId.ifEmpty { "2631173305" },
                     labelAr = "رقم الهوية:",
-                    valueAr = user.nationalId.ifEmpty { "2631173305" }.toEasternArabicDigits()
+                    valueAr = user.nationalId.ifEmpty { "2631173305" }.toEasternArabicDigits(),
+                    forceLtrValueAr = true
                 ),
                 DrivingLicenseField(
                     labelEn = "License Type:",
@@ -472,13 +474,15 @@ fun DynamicDrivingLicenseCard(
                     labelEn = "Issue Date:",
                     valueEn = user.licenseIssueDateEn.ifEmpty { "10/03/2026" },
                     labelAr = "تاريخ الإصدار:",
-                    valueAr = user.licenseIssueDateAr.ifEmpty { user.licenseIssueDateEn.ifEmpty { "10/03/2026" }.toEasternArabicDigits() }
+                    valueAr = user.licenseIssueDateAr.ifEmpty { user.licenseIssueDateEn.ifEmpty { "10/03/2026" }.toEasternArabicDigits() },
+                    forceLtrValueAr = true
                 ),
                 DrivingLicenseField(
                     labelEn = "Date of Birth:",
                     valueEn = user.dateOfBirth.ifEmpty { "10/01/1984" },
                     labelAr = "تاريخ الميلاد:",
-                    valueAr = user.dateOfBirthAr.ifEmpty { user.dateOfBirth.ifEmpty { "10/01/1984" }.toEasternArabicDigits() }
+                    valueAr = user.dateOfBirthAr.ifEmpty { user.dateOfBirth.ifEmpty { "10/01/1984" }.toEasternArabicDigits() },
+                    forceLtrValueAr = true
                 ),
                 DrivingLicenseField(
                     labelEn = "Nationality:",
@@ -490,13 +494,15 @@ fun DynamicDrivingLicenseCard(
                     labelEn = "Expiry Date:",
                     valueEn = user.licenseExpiryDateEn.ifEmpty { "21/11/2035" },
                     labelAr = "تاريخ الانتهاء:",
-                    valueAr = user.licenseExpiryDateAr.ifEmpty { user.licenseExpiryDateEn.ifEmpty { "21/11/2035" }.toEasternArabicDigits() }
+                    valueAr = user.licenseExpiryDateAr.ifEmpty { user.licenseExpiryDateEn.ifEmpty { "21/11/2035" }.toEasternArabicDigits() },
+                    forceLtrValueAr = true
                 ),
                 DrivingLicenseField(
                     labelEn = "Blood Type:",
                     valueEn = user.bloodType.ifEmpty { "A+" },
                     labelAr = "فصيلة الدم:",
-                    valueAr = user.bloodType.ifEmpty { "A+" }
+                    valueAr = user.bloodType.ifEmpty { "A+" },
+                    forceLtrValueAr = true
                 )
             )
 
@@ -561,16 +567,22 @@ fun DynamicDrivingLicenseCard(
                                         fontWeight = FontWeight.ExtraBold
                                     )
                                     Spacer(modifier = Modifier.width(2.2.dp * fieldTextScale))
-                                    ResponsiveSingleLineText(
-                                        text = field.valueAr,
-                                        color = Color.Black,
-                                        baseFontSize = (9.8f * fieldTextScale).sp,
-                                        minFontSize = (7.0f * fieldTextScale).sp,
-                                        fontWeight = FontWeight.Black,
-                                        fontFamily = CardTextFont,
-                                        modifier = Modifier.weight(1f),
-                                        textAlign = TextAlign.Start
-                                    )
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        CompositionLocalProvider(
+                                            LocalLayoutDirection provides if (field.forceLtrValueAr) LayoutDirection.Ltr else LayoutDirection.Rtl
+                                        ) {
+                                            ResponsiveSingleLineText(
+                                                text = field.valueAr,
+                                                color = Color.Black,
+                                                baseFontSize = (9.8f * fieldTextScale).sp,
+                                                minFontSize = (7.0f * fieldTextScale).sp,
+                                                fontWeight = FontWeight.Black,
+                                                fontFamily = CardTextFont,
+                                                modifier = Modifier.fillMaxWidth(),
+                                                textAlign = if (field.forceLtrValueAr) TextAlign.End else TextAlign.Start
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }

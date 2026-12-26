@@ -28,42 +28,49 @@ export default function DrivingLicensePreview({ user, className = '' }: DrivingL
       valueEn: user.nationalId || '',
       labelAr: 'رقم الهوية:',
       valueAr: user.nationalId ? toArabicNumerals(user.nationalId) : '',
+      forceLtr: true,
     },
     {
       labelEn: 'License Type:',
       valueEn: user.licenseTypeEn || '',
       labelAr: 'نوع الرخصة:',
       valueAr: user.licenseTypeAr || '',
+      forceLtr: false,
     },
     {
       labelEn: 'Issue Date:',
       valueEn: user.licenseIssueDateEn || '',
       labelAr: 'تاريخ الإصدار:',
       valueAr: user.licenseIssueDateAr || (user.licenseIssueDateEn ? toArabicNumerals(user.licenseIssueDateEn) : ''),
+      forceLtr: true,
     },
     {
       labelEn: 'Date of Birth:',
       valueEn: user.dateOfBirth || '',
       labelAr: 'تاريخ الميلاد:',
       valueAr: user.dateOfBirthAr || (user.dateOfBirth ? toArabicNumerals(user.dateOfBirth) : ''),
+      forceLtr: true,
     },
     {
       labelEn: 'Nationality:',
       valueEn: user.nationality || '',
       labelAr: 'الجنسية:',
       valueAr: user.nationalityAr || '',
+      forceLtr: false,
     },
     {
       labelEn: 'Expiry Date:',
       valueEn: user.licenseExpiryDateEn || '',
       labelAr: 'تاريخ الانتهاء:',
       valueAr: user.licenseExpiryDateAr || (user.licenseExpiryDateEn ? toArabicNumerals(user.licenseExpiryDateEn) : ''),
+      forceLtr: true,
     },
     {
       labelEn: 'Blood Type:',
       valueEn: user.bloodType || '',
       labelAr: 'فصيلة الدم:',
       valueAr: user.bloodType || '',
+      forceLtr: true,
     },
   ];
 
@@ -263,6 +270,7 @@ export default function DrivingLicensePreview({ user, className = '' }: DrivingL
                   <div className="flex-[0.47] flex items-center gap-[0.6cqw]" dir="rtl">
                     <span className="font-extrabold tracking-tight select-none shrink-0" style={labelStrokeStyleAr}>{f.labelAr}</span>
                     <span
+                      dir={f.forceLtr ? 'ltr' : 'rtl'}
                       className="font-black text-black font-sans truncate flex-1 text-right"
                       style={{
                         fontSize: '2.72cqw',

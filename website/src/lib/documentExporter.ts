@@ -496,42 +496,49 @@ async function renderDrivingLicenseCanvas(user: Partial<UserProfile>): Promise<H
       valEn: user.nationalId || '',
       labelAr: 'رقم الهوية:',
       valAr: toArabicNumerals(user.nationalId || ''),
+      forceLtr: true,
     },
     {
       labelEn: 'License Type:',
       valEn: user.licenseTypeEn || 'Private',
       labelAr: 'نوع الرخصة:',
       valAr: user.licenseTypeAr || 'خصوصي',
+      forceLtr: false,
     },
     {
       labelEn: 'Issue Date:',
       valEn: user.licenseIssueDateEn || '10/03/2026',
       labelAr: 'تاريخ الإصدار:',
       valAr: user.licenseIssueDateAr || toArabicNumerals(user.licenseIssueDateEn || '10/03/2026'),
+      forceLtr: true,
     },
     {
       labelEn: 'Date of Birth:',
       valEn: user.dateOfBirth || '10/01/1984',
       labelAr: 'تاريخ الميلاد:',
       valAr: user.dateOfBirthAr || toArabicNumerals(user.dateOfBirth || '10/01/1984'),
+      forceLtr: true,
     },
     {
       labelEn: 'Nationality:',
       valEn: user.nationality || 'Bangladesh',
       labelAr: 'الجنسية:',
       valAr: user.nationalityAr || 'بنجلاديش',
+      forceLtr: false,
     },
     {
       labelEn: 'Expiry Date:',
       valEn: user.licenseExpiryDateEn || '21/11/2035',
       labelAr: 'تاريخ الانتهاء:',
       valAr: user.licenseExpiryDateAr || toArabicNumerals(user.licenseExpiryDateEn || '21/11/2035'),
+      forceLtr: true,
     },
     {
       labelEn: 'Blood Type:',
       valEn: user.bloodType || 'A+',
       labelAr: 'فصيلة الدم:',
       valAr: user.bloodType || 'A+',
+      forceLtr: true,
     },
   ];
 
@@ -564,7 +571,7 @@ async function renderDrivingLicenseCanvas(user: Partial<UserProfile>): Promise<H
     ctx.fillStyle = '#111111';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.direction = 'rtl';
+    ctx.direction = field.forceLtr ? 'ltr' : 'rtl';
     ctx.fillText(field.valAr, colArValueRightX, y);
     ctx.restore();
 
